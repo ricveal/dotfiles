@@ -1,4 +1,4 @@
-local NODE_BIN = os.getenv("HOME") .. "/.local/share/mise/installs/node/24.11.1/bin/node"
+local NODE_BIN = os.getenv("HOME") .. "/.local/share/mise/installs/node/lts/bin/node"
 
 return {
   "zbirenbaum/copilot.lua",
