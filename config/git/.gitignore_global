@@ -153,3 +153,4 @@ temp/
 
 # Patches
 *.patch
+**/.claude/settings.local.json

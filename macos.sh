@@ -114,12 +114,8 @@ echo "node --version: $(node --version)"
 echo "npm --version: $(npm --version)"
 
 echo "installing a few global npm packages"
-yarn global add npmrc serve diff-so-fancy fkill-cli semantic-release-cli \
+yarn global add serve diff-so-fancy fkill-cli semantic-release-cli \
 npm-check-updates @vue/cli create-react-app @angular/cli npkill fastify-cli
-
-npmrc
-echo "\nPlease, setup additional .npmrc's if needed. Check documentation:"
-echo "https://www.npmjs.com/package/npmrc" 
 
 echo "starting VIM configuration..."
 pip install neovim

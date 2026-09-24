@@ -4,7 +4,14 @@
 # npmrc is a tool to switch between different .npmrc files with ease and grace.
 # Link: https://www.npmjs.com/package/npmrc
 
-function check-npmrc() { readlink ~/.npmrc | cut -d '/' -f 5 }
+# Prints the name of the folder whose .npmrc is active (via mise's
+# NPM_CONFIG_USERCONFIG), or nothing when the default ~/.npmrc is in use.
+function check-npmrc() {
+  [[ -n "$NPM_CONFIG_USERCONFIG" ]] || return 1
+  local resolved="${NPM_CONFIG_USERCONFIG:A}"
+  [[ "$resolved" == "${HOME}/.npmrc" ]] && return 1
+  echo "${resolved:h:t}"
+}
 
 SPACESHIP_NPMRC_SHOW="${SPACESHIP_NPMRC_SHOW=$SPACESHIP_NODE_SHOW}"
 SPACESHIP_NPMRC_ASYNC="${SPACESHIP_NPMRC_ASYNC=true}"
@@ -20,15 +27,12 @@ spaceship_npmrc() {
   # If SPACESHIP_NPMRC_SHOW is false, don't show npmrc section
   [[ $SPACESHIP_NPMRC_SHOW == false ]] && return
 
-  # Check if npmrc is a symlink
-  local is_npmrc_symlink="$(readlink ~/.npmrc)"
-  [[ -n "$is_npmrc_symlink" ]] || return
-
   # Show NODE status only for JS-specific folders
   local is_node_project="$(spaceship::upsearch package.json .nvmrc .node-version node_modules)"
   [[ -n "$is_node_project" || -n *.js(#qN^/) || -n *.ts(#qN^/) || -n *.cjs(#qN^/) || -n *.mjs(#qN^/) ]] || return
 
   local npmrc_version="$(check-npmrc)"
+  [[ -n "$npmrc_version" ]] || return
 
 
   # Display npmrc section
