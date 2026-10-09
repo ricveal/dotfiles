@@ -14,6 +14,12 @@ after-startup-command = ['exec-and-forget borders']
 # Start AeroSpace at login
 start-at-login = true
 
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
+
+# Workspaces that always exist, even when empty (v1 inferred them from bindings)
+persistent-workspaces = ['1', '2', '3', 'Browsers', 'Chat', 'Development', 'Media', 'Notes', 'Productivity', 'Work']
+
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
@@ -235,7 +241,7 @@ if.app-id = 'com.microsoft.Powerpoint' #PowerPoint
 run = "move-node-to-workspace Work"
 
 [[on-window-detected]]
-if.app-id = 'comd.microsoft.flatten-workspace-tree' #Word
+if.app-id = 'com.microsoft.Word' #Word
 run = "move-node-to-workspace Work"
 
 ## Media
@@ -269,4 +275,5 @@ run = 'layout floating'
 ## Fallback: by default, open it on worksapce 1
 
 [[on-window-detected]]
+if = 'true'
 run = "move-node-to-workspace 1"
