@@ -113,7 +113,10 @@ keybind = super+control+alt+shift+l=next_tab
 keybind = super+control+alt+shift+h=previous_tab
 
 # Send Text / Commands
-keybind = shift+enter=text:\x1b\r
+# Send Shift+Enter as CSI-u so TUIs can distinguish it from Enter.
+keybind = shift+enter=csi:13;2u
+# Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so tmux can match M-S-Enter.
+keybind = alt+shift+enter=csi:13;4u
 
 # Classic Copy/Paste
 keybind = shift+insert=paste_from_clipboard
@@ -123,3 +126,5 @@ keybind = control+insert=copy_to_clipboard
 # Additional configs
 # ==========================
 config-file = ?~/dotfiles/config/ghostty/mac
+# Fix general slowness on hyprland (https://github.com/ghostty-org/ghostty/discussions/3224)
+async-backend = epoll
