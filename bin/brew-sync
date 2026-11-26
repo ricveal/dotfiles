@@ -25,6 +25,12 @@ entry_key() {
   echo "$type $name"
 }
 
+# append_line <file> <line> — never glue onto a last line lacking its newline
+append_line() {
+  if [[ -s "$1" && -n "$(tail -c1 "$1")" ]]; then echo >> "$1"; fi
+  echo "$2" >> "$1"
+}
+
 # Brewfiles to choose from: core first, then extras in lexical order
 targets=("$CORE")
 labels=("core")
@@ -40,7 +46,7 @@ trap 'rm -rf "$tmp_dir"' EXIT
 # Declared keys across every Brewfile
 for f in "${targets[@]}"; do
   [[ -f "$f" ]] || continue
-  while IFS= read -r line; do entry_key "$line"; done < "$f"
+  while IFS= read -r line || [[ -n "$line" ]]; do entry_key "$line"; done < "$f"
 done | sort -u > "$tmp_dir/declared"
 
 # Installed entries, keeping each one's description comment
@@ -76,8 +82,8 @@ else
     read -r -p "> " answer || true
     if [[ "$answer" =~ ^[0-9]+$ ]] && (( answer >= 1 && answer <= ${#targets[@]} )); then
       target=${targets[$((answer - 1))]}
-      [[ -n "$comment" ]] && echo "$comment" >> "$target"
-      echo "$line" >> "$target"
+      [[ -n "$comment" ]] && append_line "$target" "$comment"
+      append_line "$target" "$line"
       echo "  → ${labels[$((answer - 1))]}"
     fi
   done 3< "$tmp_dir/new"
@@ -91,7 +97,7 @@ if [[ -n "$missing" ]]; then
   echo "Declared but not installed:"
   for f in "${targets[@]}"; do
     [[ -f "$f" ]] || continue
-    while IFS= read -r line; do
+    while IFS= read -r line || [[ -n "$line" ]]; do
       key=$(entry_key "$line")
       [[ -n "$key" ]] && grep -qxF "$key" <<< "$missing" && echo "  $line"
     done < "$f"

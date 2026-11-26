@@ -64,6 +64,15 @@ mkdir -p "$HOME/.config/sops/age"; echo original > "$HOME/.config/sops/age/keys.
 assert_fail "keygen refuses to overwrite" "$KEYGEN"
 assert_eq "original" "$(cat "$HOME/.config/sops/age/keys.txt")" "keygen leaves existing key untouched"
 
+mk_home; shim uname "echo FreeBSD"; shim age 'for a in "$@"; do [[ $a == -p ]] && exit 1; done; exec /opt/homebrew/bin/age "$@"'
+assert_fail "keygen fallback reports failed passphrase" "$KEYGEN"
+assert_eq "absent" "$([ -e "$HOME/.config/sops/age/keys.age" ] && echo present || echo absent)" "keygen fallback leaves no stub identity"
+
+mk_home; shim uname "echo Linux"; touch "$HOME/tpm"
+shim age-plugin-tpm 'out=""; prev=""; for a in "$@"; do [[ $prev == -o ]] && out=$a; prev=$a; done; [[ -n $out ]] && echo FAKE > "$out"; [[ " $* " == *" -y "* ]] && exit 1; exit 0'
+assert_fail "keygen reports failed recipient" env AGE_KEYGEN_HW_TPM="$HOME/tpm" "$KEYGEN"
+assert_eq "absent" "$([ -e "$HOME/.config/sops/age/keys.txt" ] && echo present || echo absent)" "keygen leaves no identity without recipient"
+
 # --- mise
 M="$REPO/config/mise/config.toml"
 assert_eq "1" "$(grep -c '^sops.rops = false' "$M")" "mise uses sops binary"

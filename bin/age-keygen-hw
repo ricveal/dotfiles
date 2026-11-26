@@ -18,23 +18,35 @@ fi
 mkdir -p "$KEYS_DIR"
 chmod 700 "$KEYS_DIR"
 
+# Build the identity under a temp name; it only becomes keys.txt/keys.age once
+# the recipient was derived, so a failed run never blocks a retry
+tmp="${KEYS_DIR}/.keygen.tmp"
+trap 'rm -f "$tmp"' EXIT
+rm -f "$tmp"
+
 # Fallback: plain age key kept only encrypted with a passphrase (asked once)
 passphrase_key() {
   local key
   key=$(age-keygen 2>/dev/null)
-  echo "$key" | age -p > "${KEYS_DIR}/keys.age"
-  echo "$key" | age-keygen -y
+  echo "$key" | age -p > "$tmp"
+  recipient=$(echo "$key" | age-keygen -y)
+  mv "$tmp" "${KEYS_DIR}/keys.age"
+  echo "$recipient"
 }
 
 case "$(uname -s)" in
   Darwin)
-    age-plugin-se keygen --access-control any-biometry -o "${KEYS_DIR}/keys.txt" >&2
-    age-plugin-se recipients -i "${KEYS_DIR}/keys.txt"
+    age-plugin-se keygen --access-control any-biometry -o "$tmp" >&2
+    recipient=$(age-plugin-se recipients -i "$tmp")
+    mv "$tmp" "${KEYS_DIR}/keys.txt"
+    echo "$recipient"
     ;;
   Linux)
     if [[ -e "$TPM_DEVICE" ]]; then
-      age-plugin-tpm --generate --pin -o "${KEYS_DIR}/keys.txt" >&2
-      age-plugin-tpm -y "${KEYS_DIR}/keys.txt"
+      age-plugin-tpm --generate --pin -o "$tmp" >&2
+      recipient=$(age-plugin-tpm -y "$tmp")
+      mv "$tmp" "${KEYS_DIR}/keys.txt"
+      echo "$recipient"
     else
       passphrase_key
     fi

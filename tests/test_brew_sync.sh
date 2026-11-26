@@ -37,6 +37,12 @@ setup; cp "$FIX" "$DOTFILES/Brewfile"; echo 'brew "gone"' >> "$DOTFILES/Brewfile
 out=$("$SYNC" </dev/null 2>&1)
 assert_eq "1" "$(echo "$out" | sed -n '/Declared but not installed:/,$p' | grep -c 'brew "gone"')" "lists declared but not installed"
 
+# Hand-written Brewfile without a trailing newline
+setup; grep -v '^brew "jq"' "$FIX" > "$DOTFILES/Brewfile"; printf 'brew "nonl"' > "$BREWFILES_DIR/extra.Brewfile"
+out=$(printf '2\n' | "$SYNC" 2>&1)
+assert_eq 'brew "nonl"|brew "jq"' "$(grep -v '^#' "$BREWFILES_DIR/extra.Brewfile" | paste -sd'|' -)" "append keeps last line of a file without trailing newline"
+assert_eq "1" "$(echo "$out" | sed -n '/Declared but not installed:/,$p' | grep -c 'brew "nonl"')" "reads last line without trailing newline"
+
 # Generic code, old alias gone
 assert_eq "exists:0" "$([ -f "$SYNC" ] && echo exists):$(grep -ciE 'work|private|personal' "$SYNC" 2>/dev/null)" "no layer names in code"
 assert_eq "0" "$(grep -c brewbck "$REPO/config/bash/macos/aliases")" "brewbck alias removed"
