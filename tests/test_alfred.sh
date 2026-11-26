@@ -51,12 +51,12 @@ assert_eq "$SRC/workflows/blog" "$(readlink "$HOME/sync/Alfred.alfredpreferences
 setup
 fake_workflow "$ALFRED_PREFS/workflows/user.workflow.a" "Hackerboard" "Vítor Galvão" "https://github.com/alfredapp/hackerboard-workflow/"
 fake_workflow "$ALFRED_PREFS/workflows/user.workflow.b" "Tostadora" "Ricardo Vega"
-fake_workflow "$ALFRED_PREFS/workflows/user.workflow.c" "OpenConnect" "ricveal"
+fake_workflow "$ALFRED_PREFS/workflows/user.workflow.c" "Clipboard Tools" "ricveal"
 fake_workflow "$ALFRED_PREFS/workflows/create-markdown-file" "Create markdown file" ""
 ln -s "$SRC/workflows/blog" "$ALFRED_PREFS/workflows/layer.blog"
 out=$("$REPO/bin/alfred-workflows")
 assert_eq "1" "$(echo "$out" | grep -c '^- \[Hackerboard\](https://github.com/alfredapp/hackerboard-workflow/) — Vítor Galvão$')" "lists third-party workflows with their link"
-assert_eq "0" "$(echo "$out" | grep -cE 'Tostadora|OpenConnect|Blog|Create markdown')" "skips own, versioned and linked workflows"
+assert_eq "0" "$(echo "$out" | grep -cE 'Tostadora|Clipboard Tools|Blog|Create markdown')" "skips own, versioned and linked workflows"
 
 # --- brew-sync keeps the list current (it records what's installed); brew-up doesn't
 setup
