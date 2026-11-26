@@ -1,0 +1,61 @@
+# dotfiles
+
+Public dotfiles for macOS (zsh + oh-my-zsh) and Linux (bash). Everything here
+is published on GitHub.
+
+## Layers
+
+Other, private dotfiles repos extend this one on some machines. This repo knows
+nothing about them: it only offers generic extension points, and its files never
+name a layer, employer, client or their paths. `tests/test_public.sh` enforces
+this against `~/.config/dotfiles/public-denylist`, which lives outside the
+repo so the terms themselves stay private. Before committing content copied
+from a machine (app preferences, snippets, configs), check it for names,
+hostnames and secrets.
+
+Extension points a layer can fill:
+
+| Point | Loaded by |
+|---|---|
+| `~/.config/zsh/conf.d/*.sh` (any shell), `*.zsh` (zsh only) | `config/bash/layers.sh` |
+| `~/.gitconfig.local` | `[include]` in `config/git/.gitconfig` |
+| `~/.ssh/config.d/*` | `Include` in `config/ssh/config` |
+| `~/.config/brewfiles/*.Brewfile` | `bin/brew-sync` |
+| `~/.claude/rules/*.md`, `~/.claude/skills/*` | Claude Code |
+| Alfred workflows | `bin/alfred-link <dir> <prefix>` |
+| `config/nvim/lua/config/work.lua` (git-ignored) | `config/nvim/lua/config/lazy.lua` |
+
+## Shell
+
+Files in `config/bash/` (except `macos/`) are sourced by both zsh on macOS and
+bash on Linux: keep them valid in both. macOS- or zsh-only code goes in
+`config/bash/macos/`. Multi-step or failure-prone commands become scripts in
+`bin/`, not aliases.
+
+## Packages
+
+`Brewfile` is the core set for every Mac. Record new installs with `brew-sync`,
+never `brew bundle dump`: it asks which Brewfile each item belongs to and also
+refreshes `config/alfred/third-party-workflows.md`. `update` runs `brew-up`.
+
+## App configs
+
+`bootstrap.sh` links configs from `config/` into place on a new Mac. Some apps
+replace a symlinked file or folder when they save: after linking a new one,
+make the app write a setting and check the link survived. Alfred breaks with
+links, so its preferences folder lives in `config/alfred` as Alfred's sync
+folder; own workflows are plain folders there, and their secrets are workflow
+user-configuration values (in the git-ignored `prefs.plist`). Claude Code writes
+through its linked `settings.json`.
+
+## Secrets
+
+Never in this repo. Machine secrets are sops/age files in a layer repo;
+`config/bash/secrets.sh` provides `with-secrets`, `age-open`, `age-to`, and
+`bin/age-keygen-hw` creates the hardware-bound key.
+
+## Tests
+
+`tests/run.sh` runs every `tests/test_*.sh` (plain bash with helpers in
+`tests/lib.sh`: `mk_home` for a throwaway `$HOME`, `shim` for fake commands).
+Write the failing test first; run shell checks under both `bash` and `zsh -f`.
