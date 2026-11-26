@@ -1,4 +1,5 @@
 export DOTFILES=$HOME/dotfiles
+export PATH="$DOTFILES/bin:$PATH"
 
 # Custom functions
 source $DOTFILES/config/bash/functions

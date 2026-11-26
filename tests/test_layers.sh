@@ -28,6 +28,7 @@ assert_eq "1" "$(grep -c 'CLOUDFLARE_AUTH_KEY' "$REPO/scripts/cloudflare-update-
 for f in config/bash/functions config/bash/aliases config/bash/layers.sh config/bash/secrets.sh; do
   assert_ok "bash parses $f" bash -n "$REPO/$f"
 done
+assert_eq "1" "$(grep -c 'DOTFILES/bin' "$REPO/config/bash/rc")" "linux rc puts dotfiles/bin on PATH"
 assert_ok "dns script syntax" bash -n "$REPO/scripts/cloudflare-update-dns.sh"
 
 # --- git
