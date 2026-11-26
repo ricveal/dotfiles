@@ -1,0 +1,161 @@
+{
+  // -------------------------------
+  // 1. Editor Settings
+  // -------------------------------
+  "editor.acceptSuggestionOnCommitCharacter": false,
+  "editor.acceptSuggestionOnEnter": "on",
+  "editor.cursorBlinking": "solid",
+  "editor.cursorSmoothCaretAnimation": "on",
+  "editor.cursorStyle": "line",
+  "editor.cursorWidth": 5,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.detectIndentation": true,
+  "editor.fontFamily": "'Dank Mono', Fira Code, Menlo, Monaco, 'Courier New', monospace",
+  "editor.fontLigatures": true,
+  "editor.fontSize": 16,
+  "editor.formatOnPaste": true,
+  "editor.formatOnSave": false,
+  "editor.formatOnType": false,
+  "editor.glyphMargin": false,
+  "editor.lineNumbers": "relative",
+  "editor.minimap.enabled": false,
+  "editor.multiCursorModifier": "ctrlCmd",
+  "editor.renderWhitespace": "boundary",
+  "editor.snippetSuggestions": "top",
+  "editor.stickyScroll.enabled": true,
+  "editor.tabSize": 2,
+  "editor.wordBasedSuggestions": "off",
+  "editor.inlineSuggest.enabled": true,
+  "editor.suggest.localityBonus": true,
+  "editor.suggest.showKeywords": false,
+  "editor.suggestSelection": "first",
+  "editor.rulers": [100],
+  "editor.smoothScrolling": true,
+  "editor.guides.bracketPairs": true,
+
+  // -------------------------------
+  // 2. File Handling
+  // -------------------------------
+  "files.associations": {
+    ".releaserc": "json",
+    "*.md": "markdown",
+    "*.env": "dotenv",
+    "*.yml": "yaml"
+  },
+  "files.exclude": {
+    "USE_GITIGNORE": true
+  },
+
+  // -------------------------------
+  // 3. Git & Version Control
+  // -------------------------------
+  "git.autofetch": true,
+  "git.confirmSync": false,
+  "git.enableSmartCommit": false,
+  "git.openRepositoryInParentFolders": "always",
+  "git.replaceTagsWhenPull": true,
+  "gitlens.currentLine.enabled": false,
+  "gitlens.keymap": "chorded",
+  "gitlens.plusFeatures.enabled": false,
+  "gitlens.advanced.messages": {
+    "suppressCommitHasNoPreviousCommitWarning": true,
+    "suppressCommitNotFoundWarning": false,
+    "suppressFileNotUnderSourceControlWarning": false,
+    "suppressGitVersionWarning": false,
+    "suppressLineUncommittedWarning": false,
+    "suppressNoRepositoryWarning": false
+  },
+
+  // -------------------------------
+  // 4. Prettier Configuration
+  // -------------------------------
+  "prettier.bracketSpacing": false,
+  "prettier.proseWrap": "always",
+  "prettier.semi": true,
+  "prettier.singleQuote": false,
+  "prettier.trailingComma": "all",
+  "prettier.useEditorConfig": true,
+
+  // -------------------------------
+  // 5. ESLint & Linting
+  // -------------------------------
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "eslint.codeActionsOnSave.mode": "all",
+  "eslint.codeActionsOnSave.rules": [
+    "source.fixAll.eslint",
+    "source.organizeImports"
+  ],
+
+  // -------------------------------
+  // 6. Terminal Settings
+  // -------------------------------
+  "terminal.external.osxExec": "ghostty",
+  "terminal.integrated.scrollback": 10000,
+
+  // -------------------------------
+  // 7. Visual Settings
+  // -------------------------------
+  "workbench.colorTheme": "Tokyo Night",
+  "workbench.iconTheme": "material-icon-theme",
+  "workbench.panel.defaultLocation": "bottom",
+  "workbench.sideBar.location": "left",
+  "workbench.startupEditor": "none",
+  "zenMode.centerLayout": true,
+  "zenMode.hideLineNumbers": false,
+
+  // -------------------------------
+  // 8. Search and Exclude Settings
+  // -------------------------------
+  "search.exclude": {
+    "**/.build": true,
+    "**/.gh-pages": true,
+    "**/bower_components": true,
+    "**/build": true,
+    "**/coverage": true,
+    "**/dist": true,
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/.github": true,
+    "**/.nuxt": true,
+    "**/.output": true,
+    "**/.pnpm": true,
+    "**/.vscode": true,
+    "**/.yarn": true,
+    "**/dist/**": true,
+    "**/logs": true,
+    "**/out/**": true,
+    "**/package-lock.json": true,
+    "**/pnpm-lock.yaml": true,
+    "**/tmp": true,
+    "**/yarn.lock": true
+  },
+
+  // -------------------------------
+  // 9. Miscellaneous
+  // -------------------------------
+  "projectManager.git.baseFolders": ["~/code"],
+  "python.languageServer": "Pylance",
+  "sonarlint.disableTelemetry": true,
+  "telemetry.telemetryLevel": "off",
+  "window.nativeTabs": true,
+  "window.titleBarStyle": "custom",
+  "workbench.editorAssociations": {
+    "*.ipynb": "jupyter-notebook"
+  },
+
+  // -------------------------------
+  // 10. Extension Settings
+  // -------------------------------
+  "emmet.includeLanguages": {
+    "typescript": "html"
+  },
+  "emmet.triggerExpansionOnTab": true,
+  "markdown.extension.print.theme": "dark",
+  "merge-conflict.codeLens.enabled": false,
+  "yaml.disableSchemaDetection": []
+}

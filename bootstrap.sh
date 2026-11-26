@@ -101,6 +101,15 @@ ln -s "${HOME}/dotfiles/config/aerospace" "${HOME}/.config/aerospace"
 ln -s "${HOME}/dotfiles/config/karabiner.edn" "${HOME}/.config/karabiner.edn"
 ln -s "${HOME}/dotfiles/config/ssh/config" "${HOME}/.ssh/config"
 
+# App configs inside folders the apps create on first launch
+VSCODE_USER="${HOME}/Library/Application Support/Code/User"
+mkdir -p "${VSCODE_USER}" "${HOME}/.config/opencode"
+ln -s "${HOME}/dotfiles/config/vscode/settings.json" "${VSCODE_USER}/settings.json"
+ln -s "${HOME}/dotfiles/config/vscode/keybindings.json" "${VSCODE_USER}/keybindings.json"
+ln -s "${HOME}/dotfiles/config/vscode/snippets" "${VSCODE_USER}/snippets"
+ln -s "${HOME}/dotfiles/config/opencode/opencode.json" "${HOME}/.config/opencode/opencode.json"
+ln -s "${HOME}/dotfiles/config/opencode/tui.json" "${HOME}/.config/opencode/tui.json"
+
 ###############################################################################
 # 6. Tools                                                                    #
 ###############################################################################

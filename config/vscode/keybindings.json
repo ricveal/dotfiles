@@ -1,0 +1,15 @@
+// Empty
+[
+  {
+    "key": "alt+t",
+    "command": "workbench.action.tasks.runTask"
+  },
+  {
+    "key": "ctrl+shift+[BracketRight]",
+    "command": "workbench.action.terminal.focus"
+  },
+  {
+    "key": "shift+alt+e",
+    "command": "workbench.action.focusActiveEditorGroup"
+  }
+]

@@ -1,0 +1,288 @@
+{
+	/*
+   // Place your snippets for JavaScript here. Each snippet is defined under a snippet name and has a prefix, body and
+   // description. The prefix is what is used to trigger the snippet and the body will be expanded and inserted. Possible variables are:
+   // $1, $2 for tab stops, ${id} and ${id:label} and ${1:label} for variables. Variables with the same id are connected.
+   // Example:
+   "Print to console": {
+  "prefix": "log",
+  "body": [
+    "console.log('$1');",
+    "$2"
+  ],
+  "description": "Log output to console"
+  }
+*/
+	"console.log": {
+		"prefix": "cl",
+		"body": "console.log(${1:'here'})$0"
+	},
+	"console.log('var', var)": {
+		"prefix": "vl",
+		"body": "console.log('$1', $1)$0"
+	},
+	"console.log({var})": {
+		"prefix": "ol",
+		"body": "console.log({$1})$0"
+	},
+	"import x from '": {
+		"prefix": "imp",
+		"body": "import ${2:*} from '$1'$3"
+	},
+	"eslint rule": {
+		"prefix": "esl",
+		"body": "/* eslint $1:0 */"
+	},
+	"eslint disable next line": {
+		"prefix": "eslnl",
+		"body": "// eslint-disable-next-line $1"
+	},
+	"eslint disable line": {
+		"prefix": "esll",
+		"body": "// eslint-disable-line $1"
+	},
+	"constructor": {
+		"prefix": "ctor",
+		"body": [
+			"constructor(...args) {",
+			"  super(...args)",
+			"  $0",
+			"}"
+		]
+	},
+	"try/catch": {
+		"prefix": "try",
+		"body": [
+			"try {",
+			"  $1",
+			"} catch (error) {",
+			"  $0",
+			"}"
+		]
+	},
+	"async function": {
+		"prefix": "afun",
+		"body": [
+			"async function $1($2) {",
+			"  $0",
+			"}"
+		]
+	},
+	"throw log": {
+		"prefix": "tl",
+		"body": "throw new Error(JSON.stringify({$0}, null, 2))"
+	},
+	"spaced console.log": {
+		"prefix": "scl",
+		"body": [
+			"console.log('**************************************************************************\\\\n\\\\n\\\\n')",
+			"console.log($0)",
+			"console.log('\\\\n\\\\n\\\\n**************************************************************************')"
+		]
+	},
+	"Switch Statement": {
+		"prefix": "switch",
+		"body": [
+			"switch (${1:key}) {",
+			"  case ${2:value}: {",
+			"    $0",
+			"    break",
+			"  }",
+			"  default: {",
+			"    break",
+			"  }",
+			"}"
+		]
+	},
+	"Reducer": {
+		"prefix": "reducer",
+		"body": [
+			"function ${1:someReducer}(state, action) {",
+			"  switch (action.type) {",
+			"    case ${2:'value'}: {",
+			"      return $0",
+			"    }",
+			"    default: {",
+			"      throw new Error(`Unhandled action type: ${action.type}`)",
+			"    }",
+			"  }",
+			"}"
+		]
+	},
+	"Switch case": {
+		"prefix": "case",
+		"body": [
+			"case ${2:'value'}: {",
+			"  return $0",
+			"}",
+		]
+	},
+	"React.useState": {
+		"prefix": "us",
+		"body": [
+			"const [${1:state}, ${2:setState}] = React.useState($3)$0"
+		]
+	},
+	"React.useEffect": {
+		"prefix": "uf",
+		"body": [
+			"React.useEffect(() => {",
+			"  $0",
+			"}, [])"
+		]
+	},
+	"React.useReducer": {
+		"prefix": "ur",
+		"body": [
+			"const [state, dispatch] = React.useReducer(${1:someReducer}, {",
+			"  $0",
+			"})"
+		]
+	},
+	"React.useRef": {
+		"prefix": "urf",
+		"body": [
+			"const ${1:someRef} = React.useRef($2)$0"
+		]
+	},
+	"React Component": {
+		"prefix": "rc",
+		"body": [
+			"class $1 extends React.Component {",
+			"  render() {",
+			"    $0",
+			"  }",
+			"}"
+		]
+	},
+	"React Error Boundary": {
+		"prefix": "reb",
+		"body": [
+			"class $1 extends React.Component {",
+			"  constructor(props) {",
+			"    super(props)",
+			"    this.state = { hasError: false }",
+			"  }",
+			"",
+			"  static getDerivedStateFromError(error) {",
+			"    return { hasError: true }",
+			"  }",
+			"",
+			"  componentDidCatch(error, info) {",
+			"    console.log(error.toString(), info.componentStack)",
+			"  }",
+			"",
+			"  render() {",
+			"    if (this.state.hasError) {",
+			"      return (<p>Something went wrong.</p>)",
+			"    }",
+			"    return this.props.children",
+			"  }",
+			"}"
+		]
+	},
+	"React: componentWillMount": {
+		"prefix": "cwm",
+		"body": [
+			"componentWillMount() {",
+			"  $0",
+			"}"
+		]
+	},
+	"React: componentDidMount": {
+		"prefix": "cdm",
+		"body": [
+			"componentDidMount() {",
+			"  $0",
+			"}"
+		]
+	},
+	"React: componentWillReceiveProps": {
+		"prefix": "cwrp",
+		"body": [
+			"componentWillReceiveProps(nextProps) {",
+			"  $0",
+			"}"
+		]
+	},
+	"React: componentWillUpdate": {
+		"prefix": "cwu",
+		"body": [
+			"componentWillUpdate(nextProps, nextState) {",
+			"  $0",
+			"}"
+		]
+	},
+	"React: componentDidUpdate": {
+		"prefix": "cdu",
+		"body": [
+			"componentDidUpdate(prevProps, prevState) {",
+			"  $0",
+			"}"
+		]
+	},
+	"React: componentWillUnmount": {
+		"prefix": "cwu",
+		"body": [
+			"componentWillUnmount() {",
+			"  $0",
+			"}"
+		]
+	},
+	"Jest test": {
+		"prefix": "test",
+		"body": [
+			"test('$1', () => {",
+			"  $0",
+			"})"
+		]
+	},
+	"Jest async test": {
+		"prefix": "atest",
+		"body": [
+			"test('$1', async () => {",
+			"  $0",
+			"})"
+		]
+	},
+	"Mocha it block": {
+		"prefix": "it",
+		"body": [
+			"it('$1', () => {",
+			"  $2",
+			"})"
+		]
+	},
+	"Mocha describe block": {
+		"prefix": "desc",
+		"body": [
+			"describe('$1', () => {",
+			"  $2",
+			"})"
+		]
+	},
+	"split-guide final": {
+		"prefix": "sgf",
+		"body": [
+			"// FINAL_START",
+			"$1",
+			"// FINAL_END"
+		]
+	},
+	"split-guide workshop": {
+		"prefix": "sgw",
+		"body": [
+			"// WORKSHOP_START",
+			"$1",
+			"// WORKSHOP_END"
+		]
+	},
+	"split-guide comment": {
+		"prefix": "sgc",
+		"body": [
+			"// COMMENT_START",
+			"$1",
+			"// COMMENT_END"
+		]
+	}
+}
