@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+#
+# Update Homebrew packages, casks and App Store apps. Every step runs even if
+# an earlier one fails; a summary at the end shows what went wrong.
+#
+# `brew upgrade` already upgrades casks, including those that update
+# themselves when Homebrew has a newer version, so there's no separate cask
+# step.
+
+results=()
+failed=0
+
+# step <name> <cmd...> — run one step, record ok/FAIL, never abort
+step() {
+  local name=$1; shift
+  printf '\n==> %s\n' "$name"
+  if "$@"; then
+    results+=("ok    $name")
+    return
+  fi
+  results+=("FAIL  $name")
+  failed=1
+}
+
+step update brew update
+step upgrade brew upgrade
+
+# mas needs root to update apps; only ask for the password when there's work
+if [[ -n "$(mas outdated 2>/dev/null)" ]]; then
+  step "mas upgrade" sudo mas upgrade
+fi
+
+step cleanup brew cleanup -s
+step doctor brew doctor
+step missing brew missing
+
+printf '\n==> Summary\n'
+printf '  %s\n' "${results[@]}"
+exit "$failed"

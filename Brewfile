@@ -1,6 +1,5 @@
 tap "anomalyco/tap"
 tap "asmvik/formulae", "https://github.com/asmvik/homebrew-formulae.git", trusted: true
-tap "buo/cask-upgrade", trusted: true
 tap "github/gh", trusted: true
 tap "nikitabobko/tap", trusted: true
 tap "yqrashawn/goku", trusted: true
