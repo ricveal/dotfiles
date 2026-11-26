@@ -37,6 +37,8 @@ err=$(z "with-secrets s.env touch ran" 2>&1 >/dev/null); rc=$?
 assert_eq "1" "$((rc != 0))" "with-secrets without identity fails [$SH]"
 assert_eq "1" "$(echo "$err" | grep -c age-keygen-hw)" "with-secrets without identity points to age-keygen-hw [$SH]"
 assert_eq "absent" "$([ -e ran ] && echo present || echo absent)" "with-secrets without identity runs nothing [$SH]"
+err=$(z "with-secrets" 2>&1 >/dev/null); rc=$?
+assert_eq "2:1" "$rc:$(echo "$err" | grep -c '^usage: with-secrets')" "with-secrets without args prints usage [$SH]"
 
 mkdir -p .config/sops/age; touch .config/sops/age/keys.age
 assert_eq "age -d $HOME/.config/sops/age/keys.age" "$(z 'echo $SOPS_AGE_KEY_CMD')" "passphrase identity uses SOPS_AGE_KEY_CMD [$SH]"

@@ -54,6 +54,10 @@ age-open() {
 }
 
 with-secrets() {
+  if [[ $# -lt 2 ]]; then
+    echo "usage: with-secrets <sops-file> <command> [args...]" >&2
+    return 2
+  fi
   local file=$1; shift
   _age_identity_ready || return 1
   sops exec-env "$file" "$(printf '%q ' "$@")"
