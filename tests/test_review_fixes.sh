@@ -63,7 +63,7 @@ assert_eq "absent" "$([ -e "$REPO/bin/extract" ] && echo present || echo absent)
 mk_home
 shim curl 'exit 0'
 shim host 'echo "x has address 1.2.3.4"'
-out=$(CLOUDFLARE_ZONE=z CLOUDFLARE_DNS_RECORD=r CLOUDFLARE_AUTH_EMAIL=e CLOUDFLARE_AUTH_KEY=k bash "$REPO/scripts/cloudflare-update-dns.sh" 2>&1); rc=$?
+out=$(CLOUDFLARE_ZONE=z CLOUDFLARE_DNS_RECORD=r CLOUDFLARE_API_TOKEN=k bash "$REPO/scripts/cloudflare-update-dns.sh" 2>&1); rc=$?
 assert_eq "1" "$rc" "dns script fails when the public IP can't be read"
 assert_eq "0" "$(echo "$out" | grep -c 'no changes needed')" "dns script doesn't claim the record is current"
 PATH=$ORIG_PATH

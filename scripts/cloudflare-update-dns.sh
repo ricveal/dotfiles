@@ -4,16 +4,15 @@
 # Used to provide DDNS service for my home
 # Needs the DNS record pre-creating on Cloudflare
 
-# Load environment variables
+# Environment:
 #
-# CLOUDFLARE_ZONE
-# CLOUDFLARE_DNS_RECORD
-# CLOUDFLARE_AUTH_EMAIL
-# CLOUDFLARE_AUTH_KEY = $(security find-generic-password -w -a ${USER} -D "environment variable" -s "CLOUDFLARE_AUTH_TOKEN")
+# CLOUDFLARE_ZONE        zone that holds the record
+# CLOUDFLARE_DNS_RECORD  A record to update
+# CLOUDFLARE_API_TOKEN   API token scoped to Zone:Read and DNS:Edit on that zone
 
 # Credentials come from the environment (e.g. with-secrets); stop before
 # calling the API with an empty one
-for var in CLOUDFLARE_ZONE CLOUDFLARE_DNS_RECORD CLOUDFLARE_AUTH_EMAIL CLOUDFLARE_AUTH_KEY; do
+for var in CLOUDFLARE_ZONE CLOUDFLARE_DNS_RECORD CLOUDFLARE_API_TOKEN; do
   if [ -z "${!var:-}" ]; then
     echo "Missing $var: run this script through with-secrets" >&2
     exit 1
@@ -28,10 +27,7 @@ zone=${CLOUDFLARE_ZONE}
 # dnsrecord is the A record which will be updated
 dnsrecord=${CLOUDFLARE_DNS_RECORD}
 
-## Cloudflare authentication details
-## keep these private
-cloudflare_auth_email=${CLOUDFLARE_AUTH_EMAIL}
-cloudflare_auth_key=${CLOUDFLARE_AUTH_KEY}
+auth="Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
 
 
 # Get the current external IP address
@@ -53,23 +49,20 @@ fi
 
 # get the zone id for the requested zone
 zoneid=$(curl -s -X GET "https://api.cloudflare.com/client/v4/zones?name=$zone&status=active" \
-  -H "X-Auth-Email: $cloudflare_auth_email" \
-  -H "X-Auth-Key: $cloudflare_auth_key" \
+  -H "$auth" \
   -H "Content-Type: application/json" | jq -r '{"result"}[] | .[0] | .id')
 
 echo "Zoneid for $zone is $zoneid"
 
 # get the dns record id
 dnsrecordid=$(curl -s -X GET "https://api.cloudflare.com/client/v4/zones/$zoneid/dns_records?type=A&name=$dnsrecord" \
-  -H "X-Auth-Email: $cloudflare_auth_email" \
-  -H "X-Auth-Key: $cloudflare_auth_key" \
+  -H "$auth" \
   -H "Content-Type: application/json" | jq -r '{"result"}[] | .[0] | .id')
 
 echo "DNSrecordid for $dnsrecord is $dnsrecordid"
 
 # update the record
 curl -s -X PUT "https://api.cloudflare.com/client/v4/zones/$zoneid/dns_records/$dnsrecordid" \
-  -H "X-Auth-Email: $cloudflare_auth_email" \
-  -H "X-Auth-Key: $cloudflare_auth_key" \
+  -H "$auth" \
   -H "Content-Type: application/json" \
   --data "{\"type\":\"A\",\"name\":\"$dnsrecord\",\"content\":\"$ip\",\"ttl\":1,\"proxied\":false}" | jq

@@ -35,10 +35,19 @@ for rc_file in config/bash/macos/rc config/bash/rc; do
   assert_eq "0" "$(grep -cE 'variables.zsh|layers.zsh|secrets.zsh|Private / secret' "$REPO/$rc_file")" "$rc_file has no stale lines"
 done
 mk_home; shim curl 'echo called >> "$HOME/curl.log"'
-out=$(CLOUDFLARE_ZONE=z CLOUDFLARE_DNS_RECORD=r CLOUDFLARE_AUTH_EMAIL=e CLOUDFLARE_AUTH_KEY= bash "$REPO/scripts/cloudflare-update-dns.sh" 2>&1); rc=$?
+out=$(CLOUDFLARE_ZONE=z CLOUDFLARE_DNS_RECORD=r CLOUDFLARE_API_TOKEN= bash "$REPO/scripts/cloudflare-update-dns.sh" 2>&1); rc=$?
 assert_eq "1:absent" "$rc:$([ -e "$HOME/curl.log" ] && echo present || echo absent)" "dns script stops before the API when a credential is missing"
-assert_eq "1" "$(echo "$out" | grep -c CLOUDFLARE_AUTH_KEY)" "dns script names the missing credential"
+assert_eq "1" "$(echo "$out" | grep -c CLOUDFLARE_API_TOKEN)" "dns script names the missing credential"
 assert_eq "0" "$(grep -c 'cloudflare.config.sh' "$REPO/scripts/cloudflare-update-dns.sh")" "dns script has no in-repo config fallback"
+
+# Scoped API token (Bearer), not the account-wide global key
+mk_home
+shim curl 'for a in "$@"; do echo "$a"; done >> "$HOME/curl.args"; case "$*" in *checkip*) echo 5.6.7.8 ;; *dns_records\?*) echo "{\"result\":[{\"id\":\"rec\"}]}" ;; *zones\?*) echo "{\"result\":[{\"id\":\"zone\"}]}" ;; *) echo "{}" ;; esac'
+shim host 'echo "r has address 1.2.3.4"'
+CLOUDFLARE_ZONE=z CLOUDFLARE_DNS_RECORD=r CLOUDFLARE_API_TOKEN=tok bash "$REPO/scripts/cloudflare-update-dns.sh" >/dev/null 2>&1
+assert_eq "3" "$(grep -c '^Authorization: Bearer tok$' "$HOME/curl.args")" "dns script authenticates every API call with the token"
+assert_eq "0" "$(grep -cE 'X-Auth-(Key|Email)' "$HOME/curl.args")" "dns script doesn't use the global key"
+PATH=$ORIG_PATH
 for f in config/bash/functions config/bash/aliases config/bash/layers.sh config/bash/secrets.sh; do
   assert_ok "bash parses $f" bash -n "$REPO/$f"
 done
