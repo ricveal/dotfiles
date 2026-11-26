@@ -42,6 +42,7 @@ cat "${HOME}/.ssh/id_ed25519.pub"
 pause "Add the key above to GitHub (Settings → SSH keys)."
 
 step "Cloning dotfiles"
+mkdir -p "${HOME}/code"
 git clone git@github.com:ricveal/dotfiles.git "${DOTFILES}"
 
 ###############################################################################
@@ -118,7 +119,8 @@ goku
 
 step "GitHub CLI"
 # Under `curl | bash` stdin is the script, so prompts must read the terminal
-gh auth login </dev/tty
+# SSH protocol: HTTPS would add a credential helper to the symlinked .gitconfig
+gh auth login -p ssh </dev/tty
 gh extension install mislav/gh-branch
 gh extension install davidraviv/gh-clean-branches
 gh extension install kawarimidoll/gh-graph
@@ -130,13 +132,16 @@ gh extension install vilmibm/gh-user-status
 
 step "macOS preferences"
 "${DOTFILES}/macos-defaults.sh"
-source "${DOTFILES}/wallpaper.sh"
+
+# A dead wallpaper URL or a denied Finder automation prompt must not hide the checklist
+source "${DOTFILES}/wallpaper.sh" || echo "Wallpaper not set: run wallpaper.sh later."
 
 cat <<'EOF'
 
 Done. Manual steps left:
   - Log out and back in so every preference applies
   - System Settings → Screen Saver: pick a built-in saver
+  - System Settings → Lock Screen: confirm the saver starts after 5 minutes
   - Install apps not in the Brewfile: AutoFirma, Configurador FNMT
   - Copy ~/.npmrc and per-host ~/.ssh/config from your backup
   - Log in to everything (1Password first)

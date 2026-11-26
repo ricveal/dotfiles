@@ -128,5 +128,8 @@ defaults -currentHost write com.apple.ImageCapture disableHotPlug -bool true
 readonly SCREENSAVER_IDLE_SECONDS=300
 defaults -currentHost write com.apple.screensaver idleTime -int "${SCREENSAVER_IDLE_SECONDS}"
 
+# Show the clock on the screensaver
+defaults -currentHost write com.apple.screensaver showClock -bool true
+
 killall Dock Finder SystemUIServer &>/dev/null || true
 echo "macOS defaults applied. Some changes need a logout to take effect."
