@@ -7,8 +7,6 @@ tap "nikitabobko/tap", trusted: true
 tap "yqrashawn/goku", trusted: true
 # Run your GitHub Actions locally
 brew "act"
-# CLI tool for working with Architecture Decision Records
-brew "adr-tools"
 # Simple, modern, secure file encryption
 brew "age"
 # Age plugin for Apple Secure Enclave
@@ -17,10 +15,6 @@ brew "age-plugin-se"
 brew "asciinema"
 # Spell checker with better logic than ispell
 brew "aspell"
-# Official Amazon AWS command-line interface
-brew "awscli"
-# Microsoft Azure CLI 2.0
-brew "azure-cli"
 # Bourne-Again SHell, a UNIX command interpreter
 brew "bash"
 # Clone of cat(1) with syntax highlighting and Git integration
@@ -55,30 +49,18 @@ brew "go"
 brew "httpie"
 # Tools and libraries to manipulate images in select formats
 brew "imagemagick"
-# Feature-rich interactive Jira CLI
-brew "jira-cli"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
-# Modern load testing tool, using Go and JavaScript
-brew "k6"
 # Clone of ls with colorful output, file type icons, and more
 brew "lsd"
 # Mac App Store command-line interface
 brew "mas"
 # Polyglot runtime manager (asdf rust clone)
 brew "mise"
-# Message broker implementing the MQTT protocol
-brew "mosquitto"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
-# Open client for Cisco AnyConnect VPN
-brew "openconnect"
 # OpenBSD freely-licensed SSH connectivity tools
 brew "openssh"
-# Drop-in replacement for Terraform. Infrastructure as Code Tool
-brew "opentofu"
-# Python package management tool
-brew "poetry"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Safe, concurrent, practical language
@@ -95,8 +77,6 @@ brew "tmux"
 brew "tree"
 # Extremely fast Python package installer and resolver, written in Rust
 brew "uv"
-# Vpnc-script replacement for easy and secure split-tunnel VPN setup
-brew "vpn-slice"
 # Watch files and take action when they change
 brew "watchman"
 # Internet file retriever
@@ -127,8 +107,6 @@ cask "nikitabobko/tap/aerospace"
 cask "alfred"
 # Android SDK component
 cask "android-platform-tools"
-# Tools for building Android applications
-cask "android-studio"
 # Application uninstaller
 cask "appcleaner"
 # Multi-track audio editor and recorder
@@ -143,14 +121,10 @@ cask "blender"
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code"
-# Universal database tool and SQL client
-cask "dbeaver-community"
 # Online diagram software
 cask "drawio"
 # Control your Elgato key lights
 cask "elgato-control-center"
-# Collaborative team software
-cask "figma"
 # Web browser
 cask "firefox"
 cask "font-b612"
@@ -168,16 +142,12 @@ cask "ghostty"
 cask "gimp"
 # Web browser
 cask "google-chrome"
-# Web browser
-cask "google-chrome@canary"
 # Open-source video transcoder
 cask "handbrake-app"
 # Tool to optimise images to a smaller size
 cask "imageoptim"
 # Vector graphics editor
 cask "inkscape"
-# HTTP and GraphQL Client
-cask "insomnia"
 # Keyboard customiser
 cask "karabiner-elements"
 # File archiver
@@ -190,10 +160,6 @@ cask "lm-studio"
 cask "logi-options+"
 # Speech recognition tool
 cask "macwhisper"
-# Provides updates to various Microsoft products
-cask "microsoft-auto-update"
-# Office suite
-cask "microsoft-office-businesspro"
 # Free and open-source RSS reader
 cask "netnewswire"
 # Open-source software for live streaming and screen recording
@@ -218,8 +184,6 @@ cask "visual-studio-code"
 cask "vlc"
 # GPU-accelerated cross-platform terminal emulator and multiplexer
 cask "wezterm"
-# Video communication and virtual meeting platform
-cask "zoom"
 mas "1Password for Safari", id: 1569813296
 mas "Amphetamine", id: 937984704
 mas "Day Progress", id: 6450280202
@@ -262,22 +226,14 @@ vscode "esbenp.prettier-vscode"
 vscode "formulahendry.auto-rename-tag"
 vscode "github.vscode-github-actions"
 vscode "github.vscode-pull-request-github"
-vscode "hbenl.vscode-test-explorer"
-vscode "ionutvmi.path-autocomplete"
 vscode "jakob101.relativepath"
 vscode "jasonnutter.search-node-modules"
 vscode "juanblanco.solidity"
 vscode "konstantin.wrapselection"
-vscode "kumar-harsh.graphql-for-vscode"
 vscode "leizongmin.node-module-intellisense"
 vscode "letrieu.expand-region"
 vscode "mgmcdermott.vscode-language-babel"
 vscode "mikestead.dotenv"
-vscode "mindaro-dev.file-downloader"
-vscode "ms-azuretools.vscode-azurefunctions"
-vscode "ms-azuretools.vscode-azureresourcegroups"
-vscode "ms-azuretools.vscode-azurestorage"
-vscode "ms-azuretools.vscode-azureterraform"
 vscode "ms-azuretools.vscode-containers"
 vscode "ms-azuretools.vscode-docker"
 vscode "ms-ceintl.vscode-language-pack-es"
@@ -293,15 +249,12 @@ vscode "ms-toolsai.jupyter-renderers"
 vscode "ms-toolsai.vscode-jupyter-cell-tags"
 vscode "ms-toolsai.vscode-jupyter-slideshow"
 vscode "ms-vscode-remote.remote-containers"
-vscode "ms-vscode.test-adapter-converter"
 vscode "ms-vscode.wordcount"
-vscode "ms-vsliveshare.vsliveshare"
 vscode "mtxr.sqltools"
 vscode "naumovs.color-highlight"
 vscode "orta.vscode-jest"
 vscode "paulmolluzzo.convert-css-in-js"
 vscode "pkief.material-icon-theme"
-vscode "pnp.polacode"
 vscode "prisma.prisma"
 vscode "quicktype.quicktype"
 vscode "rebornix.project-snippets"
@@ -316,11 +269,8 @@ vscode "sburg.vscode-javascript-booster"
 vscode "sdras.night-owl"
 vscode "shyykoserhiy.vscode-spotify"
 vscode "sleistner.vscode-fileutils"
-vscode "sonarsource.sonarlint-vscode"
-vscode "suming.react-proptypes-generate"
 vscode "tyriar.sort-lines"
 vscode "unifiedjs.vscode-mdx"
-vscode "vscode-icons-team.vscode-icons"
 vscode "vscodevim.vim"
 vscode "wallabyjs.quokka-vscode"
 vscode "wayou.vscode-todo-highlight"
