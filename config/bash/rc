@@ -10,12 +10,6 @@ source $DOTFILES/config/bash/functions
 # Custom aliases
 source $DOTFILES/config/bash/aliases
 
-HIST_STAMPS="dd/mm/yyyy"
-
-plugins=(
-  git node python extract fast-syntax-highlighting zsh-autosuggestions zsh-completions git-extra-commands zsh-history-substring-search
-)
-
 export LANG=es_ES.UTF-8
 
 # Extra config layers

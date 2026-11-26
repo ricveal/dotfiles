@@ -52,20 +52,10 @@ cdd() {
   fi
 }
 
-mg () { mkdir "$@" && cd "$@" || exit; }
+mg() { mkdir -p -- "$1" && cd -- "$1"; }
 npm-latest() { npm info "$1" | grep latest; }
-weather() { curl "http://wttr.in/$1\?lang\=es"; }
+weather() { curl "https://wttr.in/$1?lang=es"; }
 function qr { curl qrcode.show/$@; }
-
-# Filebot
-function fbmovie { filebot -rename -r ./$@ --file-filter f.video --db TheMovieDB --format {ny}/{ny}{' CD'+pi}{subt} --output /Volumes/Movies; }
-function fbserie { filebot -rename -r ./$@ --file-filter f.video --db TheTVDB --format "{n}/{'Season '+s}/{s00e00} - {t}" --output /Volumes/Series; }
-
-### Update ZSH theme
-function zsh-update-theme () {
-    git -C $ZSH_CUSTOM/themes/$ZSH_THEME fetch -p
-    git -C $ZSH_CUSTOM/themes/$ZSH_THEME pull
-}
 
 #Mac
 if [[ "$OSTYPE" == "darwin"* ]]; then source $DOTFILES/config/bash/macos/functions; fi

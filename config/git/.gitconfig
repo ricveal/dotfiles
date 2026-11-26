@@ -116,9 +116,9 @@
   co = checkout
   main = checkout main
   dev = checkout develop
-  feature = checkout -b feature/"$@"
-  hotfix = checkout -b hotfix/"$@"
-  release = checkout -b release/"$@"
+  feature = "!f() { git checkout -b \"feature/$1\"; }; f"
+  hotfix = "!f() { git checkout -b \"hotfix/$1\"; }; f"
+  release = "!f() { git checkout -b \"release/$1\"; }; f"
 
   # rebase
   ri = rebase -i --autostash

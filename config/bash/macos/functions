@@ -10,22 +10,12 @@ function update-spotify() {
   brew install --cask spotify
 }
 
-### Functions for setting and getting environment variables from the OSX keychain ###
-### Adapted from https://www.netmeister.org/blog/keychain-passwords.html ###
+# Install a keyboard layout (.keylayout or .bundle) for the current user
+cpkeyboard() { cp -R -- "$1" "$HOME/Library/Keyboard Layouts/"; }
 
-# Use: keychain-environment-variable SECRET_ENV_VAR
-function keychain-environment-variable() {
-  security find-generic-password -w -a ${USER} -D "environment variable" -s "${1}"
+# oh-my-zsh and the spaceship theme (cloned into $ZSH_CUSTOM by bootstrap.sh)
+zsh-update-theme() {
+  git -C "$ZSH_CUSTOM/themes/$ZSH_THEME" fetch -p
+  git -C "$ZSH_CUSTOM/themes/$ZSH_THEME" pull
 }
-
-# Use: set-keychain-environment-variable SECRET_ENV_VAR
-#   provide: super_secret_key_abc123
-function set-keychain-environment-variable() {
-  [ -n "$1" ] || print "Missing environment variable name"
-
-  # Note: if using bash, use `-p` to indicate a prompt string, rather than the leading `?`
-  read -s "?Enter Value for ${1}: " secret
-
-  ([ -n "$1" ] && [ -n "$secret" ]) || return 1
-  security add-generic-password -U -a ${USER} -D "environment variable" -s "${1}" -w "${secret}"
-}
+omz_update() { omz update && zsh-update-theme; }

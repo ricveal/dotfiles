@@ -3,14 +3,14 @@ export DOTFILES=$HOME/dotfiles
 source $DOTFILES/config/bash/functions
 
 # If you come from bash you might have to change your $PATH.
-export PATH="$HOME/bin:/usr/local/sbin:$DOTFILES/bin:$HOME/.rd/bin:$PATH"
+export PATH="$HOME/bin:$DOTFILES/bin:$PATH"
 # Drop duplicate PATH entries (nested shells, tmux)
 typeset -U path PATH
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
-export EDITOR="code"
+export EDITOR="nvim"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
@@ -56,7 +56,6 @@ ENABLE_CORRECTION="true"
 
 # history size
 HISTSIZE=5000
-HISTFILESIZE=10000
 
 SAVEHIST=5000
 setopt EXTENDED_HISTORY
@@ -92,17 +91,10 @@ HIST_STAMPS="dd/mm/yyyy"
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
-  git node macos python extract poetry fast-syntax-highlighting zsh-autosuggestions zsh-completions git-extra-commands zsh-history-substring-search
+  node macos python extract fast-syntax-highlighting zsh-autosuggestions zsh-completions git-extra-commands zsh-history-substring-search
 )
 
 source $ZSH/oh-my-zsh.sh
-
-autoload -Uz compinit
-if [ $(date +'%j') != $(/usr/bin/stat -f '%Sm' -t '%j' ${ZDOTDIR:-$HOME}/.zcompdump) ]; then
-  compinit
-else
-  compinit -C
-fi
 
 # export MANPATH="/usr/local/man:$MANPATH"
 
@@ -119,10 +111,7 @@ export GPG_TTY=$(tty)
 # Android Development
 export ANDROID_HOME=$HOME/Library/Android/sdk
 export PATH=$PATH:$ANDROID_HOME/emulator
-export PATH=$PATH:$ANDROID_HOME/tools
-export PATH=$PATH:$ANDROID_HOME/tools/bin
 export PATH=$PATH:$ANDROID_HOME/platform-tools
-export JAVA_HOME="/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home"
 
 # GoLang
 export GOPATH=$HOME/golang
@@ -135,7 +124,8 @@ source $DOTFILES/config/bash/aliases
 source $DOTFILES/config/bash/layers.sh
 source $DOTFILES/config/bash/secrets.sh
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+# fzf key bindings (Ctrl-R history, Ctrl-T files)
+source <(fzf --zsh)
 
 eval "$(zoxide init zsh)"
 
@@ -146,7 +136,7 @@ eval "$(mise activate zsh)"
 source $DOTFILES/spaceship/conf.zsh
 
 # Opt-Out Telemetry
-FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT=true
+export FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT=true
 
 # Added by LM Studio CLI (lms)
 export PATH="$PATH:$HOME/.lmstudio/bin"

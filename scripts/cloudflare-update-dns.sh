@@ -36,10 +36,15 @@ cloudflare_auth_key=${CLOUDFLARE_AUTH_KEY}
 
 # Get the current external IP address
 ip=$(curl -s -X GET https://checkip.amazonaws.com)
+if [ -z "$ip" ]; then
+  echo "Could not read the public IP; nothing changed" >&2
+  exit 1
+fi
 
 echo "Current IP is $ip"
 
-if host $dnsrecord 1.1.1.1 | grep "has address" | grep "$ip"; then
+# Exact match against the record's current A addresses
+if host "$dnsrecord" 1.1.1.1 | awk '/has address/ {print $NF}' | grep -qxF "$ip"; then
   echo "$dnsrecord is currently set to $ip; no changes needed"
   exit
 fi
