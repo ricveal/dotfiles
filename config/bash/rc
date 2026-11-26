@@ -13,7 +13,6 @@ plugins=(
 
 export LANG=es_ES.UTF-8
 
-# Private / secret stuff
 # Extra config layers
-source $DOTFILES/config/bash/layers.zsh
-source $DOTFILES/config/bash/secrets.zsh
+source $DOTFILES/config/bash/layers.sh
+source $DOTFILES/config/bash/secrets.sh

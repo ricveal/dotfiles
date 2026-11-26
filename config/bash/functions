@@ -4,7 +4,8 @@ function download () {
     cd ~/Downloads && { curl -O -C - "$1" ; cd -; }
 }
 
-function gi() { curl -fL https://www.gitignore.io/api/${(j:,:)@} }
+# Arguments joined with commas, as the API expects (bash and zsh)
+gi() { local IFS=,; curl -fL "https://www.gitignore.io/api/$*"; }
 
 function change-version() {
     tmp=$(mktemp)
@@ -39,7 +40,7 @@ function extract() {
 }
 
 # CheatSheet
-cht() { curl cht.sh/$1 }
+cht() { curl cht.sh/$1; }
 
 # PROJECTS
 cdd() {

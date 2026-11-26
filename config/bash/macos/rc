@@ -129,10 +129,9 @@ export PATH=$PATH:$GOPATH/bin
 # Aliases
 source $DOTFILES/config/bash/aliases
 
-# Private / secret stuff
 # Extra config layers
-source $DOTFILES/config/bash/layers.zsh
-source $DOTFILES/config/bash/secrets.zsh
+source $DOTFILES/config/bash/layers.sh
+source $DOTFILES/config/bash/secrets.sh
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 

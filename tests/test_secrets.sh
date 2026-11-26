@@ -1,44 +1,48 @@
 # sops/age helpers (config/bash/secrets.zsh) and bin/age-keygen-hw.
 source "$(dirname "$0")/lib.sh"
 ORIG_PATH=$PATH
-SECRETS="$REPO/config/bash/secrets.zsh"
+SECRETS="$REPO/config/bash/secrets.sh"
 KEYGEN="$REPO/bin/age-keygen-hw"
-z() { zsh -fc "source $SECRETS; $*"; }
+z() { $SH -c "source $SECRETS; $*"; }
 
+run_helpers() {
 # --- age-to
 mk_home; cd "$HOME" || exit 1
 ssh-keygen -q -t ed25519 -N '' -f "$HOME/k"
 shim curl "cat $HOME/k.pub"
 echo "secret text" > f.txt
 z "age-to someone f.txt" >/dev/null 2>&1
-assert_eq "secret text" "$(age -d -i "$HOME/k" f.txt.age 2>/dev/null)" "age-to encrypts to github keys"
+assert_eq "secret text" "$(age -d -i "$HOME/k" f.txt.age 2>/dev/null)" "age-to encrypts to github keys [$SH]"
 
 rm -f f.txt.age; shim curl "exit 22"
-assert_fail "age-to fails when download fails" z "age-to someone f.txt"
-assert_eq "absent" "$([ -e f.txt.age ] && echo present || echo absent)" "age-to leaves no file on download failure"
+assert_fail "age-to fails when download fails [$SH]" z "age-to someone f.txt"
+assert_eq "absent" "$([ -e f.txt.age ] && echo present || echo absent)" "age-to leaves no file on download failure [$SH]"
 shim curl "exit 0"
-assert_fail "age-to fails with no keys" z "age-to someone f.txt"
-assert_eq "absent" "$([ -e f.txt.age ] && echo present || echo absent)" "age-to leaves no file with no keys"
+assert_fail "age-to fails with no keys [$SH]" z "age-to someone f.txt"
+assert_eq "absent" "$([ -e f.txt.age ] && echo present || echo absent)" "age-to leaves no file with no keys [$SH]"
 
 # --- age-open and with-secrets
 mk_home; cd "$HOME" || exit 1
 mkdir -p .config/sops/age; age-keygen -o .config/sops/age/keys.txt 2>/dev/null
 R=$(age-keygen -y .config/sops/age/keys.txt)
 echo "hello" | age -r "$R" -o x.age
-assert_eq "hello" "$(z 'age-open x.age' 2>/dev/null)" "age-open uses keys.txt"
+assert_eq "hello" "$(z 'age-open x.age' 2>/dev/null)" "age-open uses keys.txt [$SH]"
 
 echo "X=42" > plain.env
 sops encrypt --age "$R" --input-type dotenv --output-type dotenv plain.env > s.env 2>/dev/null
-assert_eq "42" "$(z 'with-secrets s.env printenv X' 2>/dev/null)" "with-secrets runs with env"
+assert_eq "42" "$(z 'with-secrets s.env printenv X' 2>/dev/null)" "with-secrets runs with env [$SH]"
 
 mk_home; cd "$HOME" || exit 1
 err=$(z "with-secrets s.env touch ran" 2>&1 >/dev/null); rc=$?
-assert_eq "1" "$((rc != 0))" "with-secrets without identity fails"
-assert_eq "1" "$(echo "$err" | grep -c age-keygen-hw)" "with-secrets without identity points to age-keygen-hw"
-assert_eq "absent" "$([ -e ran ] && echo present || echo absent)" "with-secrets without identity runs nothing"
+assert_eq "1" "$((rc != 0))" "with-secrets without identity fails [$SH]"
+assert_eq "1" "$(echo "$err" | grep -c age-keygen-hw)" "with-secrets without identity points to age-keygen-hw [$SH]"
+assert_eq "absent" "$([ -e ran ] && echo present || echo absent)" "with-secrets without identity runs nothing [$SH]"
 
 mkdir -p .config/sops/age; touch .config/sops/age/keys.age
-assert_eq "age -d $HOME/.config/sops/age/keys.age" "$(z 'echo $SOPS_AGE_KEY_CMD')" "passphrase identity uses SOPS_AGE_KEY_CMD"
+assert_eq "age -d $HOME/.config/sops/age/keys.age" "$(z 'echo $SOPS_AGE_KEY_CMD')" "passphrase identity uses SOPS_AGE_KEY_CMD [$SH]"
+
+}
+for SH in bash 'zsh -f'; do run_helpers; done
 
 # --- age-keygen-hw
 fake_plugin() { # <name> <recipient>

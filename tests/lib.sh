@@ -31,6 +31,7 @@ assert_fail() {
 
 # mk_home — fresh temp HOME with a shims dir first in PATH
 mk_home() {
+  unset SOPS_AGE_KEY_FILE SOPS_AGE_KEY_CMD SOPS_AGE_KEY
   HOME="$(mktemp -d)"
   export HOME
   mkdir -p "$HOME/shims"

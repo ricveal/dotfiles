@@ -4,6 +4,8 @@
 #   age-open <file.age>           decrypt to stdout with this machine's identity
 #   with-secrets <file> <cmd…>    run <cmd> with a sops-encrypted env file loaded
 #
+# Works in bash and zsh.
+#
 # Identity: ~/.config/sops/age/keys.txt (hardware-bound, see age-keygen-hw)
 # or ~/.config/sops/age/keys.age (passphrase-protected fallback).
 
@@ -54,5 +56,5 @@ age-open() {
 with-secrets() {
   local file=$1; shift
   _age_identity_ready || return 1
-  sops exec-env "$file" "${(j: :)${(q)@}}"
+  sops exec-env "$file" "$(printf '%q ' "$@")"
 }

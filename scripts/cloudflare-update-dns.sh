@@ -11,7 +11,10 @@
 # CLOUDFLARE_AUTH_EMAIL
 # CLOUDFLARE_AUTH_KEY = $(security find-generic-password -w -a ${USER} -D "environment variable" -s "CLOUDFLARE_AUTH_TOKEN")
 
-source ~/scripts/cloudflare.config.sh
+# Credentials from the environment (e.g. with-secrets) or the legacy config file
+if [ -z "${CLOUDFLARE_AUTH_KEY:-}" ] && [ -f ~/scripts/cloudflare.config.sh ]; then
+  source ~/scripts/cloudflare.config.sh
+fi
 
 # Proxy - uncomment and provide details if using a proxy
 #export https_proxy=http://<proxyuser>:<proxypassword>@<proxyip>:<proxyport>
