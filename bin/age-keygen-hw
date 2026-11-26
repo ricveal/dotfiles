@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+#
+# Create this machine's age identity, bound to its hardware when possible:
+#   macOS          → Secure Enclave (Touch ID)
+#   Linux + TPM    → TPM 2.0 (PIN)
+#   anything else  → passphrase-protected key file
+# Prints the recipient (public key) on the last line.
+
+set -euo pipefail
+
+KEYS_DIR="${HOME}/.config/sops/age"
+TPM_DEVICE="${AGE_KEYGEN_HW_TPM:-/dev/tpmrm0}"
+
+if [[ -e "${KEYS_DIR}/keys.txt" || -e "${KEYS_DIR}/keys.age" ]]; then
+  echo "An age identity already exists in ${KEYS_DIR}; not overwriting it." >&2
+  exit 1
+fi
+mkdir -p "$KEYS_DIR"
+chmod 700 "$KEYS_DIR"
+
+# Fallback: plain age key kept only encrypted with a passphrase (asked once)
+passphrase_key() {
+  local key
+  key=$(age-keygen 2>/dev/null)
+  echo "$key" | age -p > "${KEYS_DIR}/keys.age"
+  echo "$key" | age-keygen -y
+}
+
+case "$(uname -s)" in
+  Darwin)
+    age-plugin-se keygen --access-control any-biometry -o "${KEYS_DIR}/keys.txt" >&2
+    age-plugin-se recipients -i "${KEYS_DIR}/keys.txt"
+    ;;
+  Linux)
+    if [[ -e "$TPM_DEVICE" ]]; then
+      age-plugin-tpm --generate --pin -o "${KEYS_DIR}/keys.txt" >&2
+      age-plugin-tpm -y "${KEYS_DIR}/keys.txt"
+    else
+      passphrase_key
+    fi
+    ;;
+  *)
+    passphrase_key
+    ;;
+esac

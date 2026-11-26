@@ -6,3 +6,6 @@ python = "latest"
 
 [settings]
 minimum_release_age = "7d"
+# sops binary instead of the built-in rops: rops fails on age plugin keys
+sops.rops = false
+sops.age_key_file = "~/.config/sops/age/keys.txt"
