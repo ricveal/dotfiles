@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+#
+# Set up a new Mac (Apple Silicon, macOS 26+). Run once:
+#
+#   curl -fsSL https://raw.githubusercontent.com/ricveal/dotfiles/main/bootstrap.sh | bash
+#
+# Interactive: asks for the admin password, waits while you add the SSH key to
+# GitHub and log in to the App Store, and runs `gh auth login`.
+
+set -euo pipefail
+
+DOTFILES="${HOME}/dotfiles"
+ZSH_CUSTOM="${HOME}/.oh-my-zsh/custom"
+
+step() { printf '\n==> %s\n' "$1"; }
+pause() { printf '%s Press <ENTER> to continue.' "$1"; read -r _ </dev/tty; }
+
+# Ask for the admin password upfront and keep sudo alive until the script ends
+sudo -v
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+
+###############################################################################
+# 1. Homebrew                                                                 #
+###############################################################################
+
+step "Installing Homebrew"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "${HOME}/.zprofile"
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+###############################################################################
+# 2. SSH key and dotfiles                                                     #
+###############################################################################
+
+# The key must be on GitHub before cloning over SSH
+step "SSH key"
+mkdir -p "${HOME}/.ssh"
+if [[ ! -f "${HOME}/.ssh/id_ed25519" ]]; then
+  ssh-keygen -t ed25519 -f "${HOME}/.ssh/id_ed25519"
+fi
+cat "${HOME}/.ssh/id_ed25519.pub"
+pause "Add the key above to GitHub (Settings → SSH keys)."
+
+step "Cloning dotfiles"
+git clone git@github.com:ricveal/dotfiles.git "${DOTFILES}"
+
+###############################################################################
+# 3. Apps                                                                     #
+###############################################################################
+
+step "Installing Rosetta"
+softwareupdate --install-rosetta --agree-to-license
+
+# mas needs an App Store session for the `mas` entries in the Brewfile
+open -a "App Store"
+pause "Log in to the App Store."
+
+step "Installing Brewfile packages"
+brew bundle --file "${DOTFILES}/Brewfile"
+
+###############################################################################
+# 4. Shell                                                                    #
+###############################################################################
+
+step "Installing oh-my-zsh, plugins and theme"
+RUNZSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+
+# Plugins listed in config/bash/macos/rc that oh-my-zsh doesn't ship
+git clone https://github.com/zdharma-continuum/fast-syntax-highlighting.git "${ZSH_CUSTOM}/plugins/fast-syntax-highlighting"
+git clone https://github.com/zsh-users/zsh-autosuggestions.git "${ZSH_CUSTOM}/plugins/zsh-autosuggestions"
+git clone https://github.com/zsh-users/zsh-completions.git "${ZSH_CUSTOM}/plugins/zsh-completions"
+git clone https://github.com/unixorn/git-extra-commands.git "${ZSH_CUSTOM}/plugins/git-extra-commands"
+git clone https://github.com/zsh-users/zsh-history-substring-search "${ZSH_CUSTOM}/plugins/zsh-history-substring-search"
+
+git clone --depth=1 https://github.com/spaceship-prompt/spaceship-prompt.git "${ZSH_CUSTOM}/themes/spaceship"
+ln -s "${ZSH_CUSTOM}/themes/spaceship/spaceship.zsh-theme" "${ZSH_CUSTOM}/themes/spaceship.zsh-theme"
+
+touch "${HOME}/.hushlogin"
+
+###############################################################################
+# 5. Config links                                                             #
+###############################################################################
+
+step "Linking config files"
+mkdir -p "${HOME}/.config"
+rm -f "${HOME}/.zshrc"
+ln -s "${HOME}/dotfiles/config/bash/macos/rc" "${HOME}/.zshrc"
+ln -s "${HOME}/dotfiles/config/git/.gitconfig" "${HOME}/.gitconfig"
+ln -s "${HOME}/dotfiles/scripts" "${HOME}/scripts"
+ln -s "${HOME}/dotfiles/config/.curlrc" "${HOME}/.curlrc"
+ln -s "${HOME}/dotfiles/config/.ripgreprc" "${HOME}/.ripgreprc"
+ln -s "${HOME}/dotfiles/config/tmux/tmux.conf" "${HOME}/.tmux.conf"
+ln -s "${HOME}/dotfiles/config/ghostty" "${HOME}/.config/ghostty"
+ln -s "${HOME}/dotfiles/config/wezterm" "${HOME}/.config/wezterm"
+ln -s "${HOME}/dotfiles/config/mise" "${HOME}/.config/mise"
+ln -s "${HOME}/dotfiles/config/nvim" "${HOME}/.config/nvim"
+ln -s "${HOME}/dotfiles/config/aerospace" "${HOME}/.config/aerospace"
+ln -s "${HOME}/dotfiles/config/karabiner.edn" "${HOME}/.config/karabiner.edn"
+
+###############################################################################
+# 6. Tools                                                                    #
+###############################################################################
+
+step "tmux plugin manager"
+git clone https://github.com/tmux-plugins/tpm "${HOME}/.tmux/plugins/tpm"
+
+step "mise runtimes"
+mise install
+
+# goku watches ~/.config/karabiner.edn and regenerates karabiner.json
+step "Karabiner (goku)"
+brew services start goku
+
+step "GitHub CLI"
+gh auth login
+gh extension install mislav/gh-branch
+gh extension install davidraviv/gh-clean-branches
+gh extension install kawarimidoll/gh-graph
+gh extension install vilmibm/gh-user-status
+
+###############################################################################
+# 7. macOS preferences and wrap-up                                            #
+###############################################################################
+
+step "macOS preferences"
+"${DOTFILES}/macos-defaults.sh"
+source "${DOTFILES}/wallpaper.sh"
+
+cat <<'EOF'
+
+Done. Manual steps left:
+  - Log out and back in so every preference applies
+  - System Settings → Screen Saver: pick a built-in saver
+  - Install apps not in the Brewfile: AutoFirma, Configurador FNMT
+  - Copy ~/.npmrc and per-host ~/.ssh/config from your backup
+  - Log in to everything (1Password first)
+EOF
