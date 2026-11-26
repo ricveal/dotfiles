@@ -123,8 +123,6 @@ cask "1password"
 cask "1password-cli"
 # View, print, and comment on PDF documents
 cask "adobe-acrobat-reader"
-# Apple TV Aerial screensaver
-cask "aerial"
 # AeroSpace is an i3-like tiling window manager for macOS
 cask "nikitabobko/tap/aerospace"
 # Application launcher and productivity software
@@ -157,8 +155,6 @@ cask "elgato-control-center"
 cask "figma"
 # Web browser
 cask "firefox"
-# Flip clock screensaver
-cask "fliqlo"
 cask "font-b612"
 cask "font-cascadia-mono"
 cask "font-fira-code"
