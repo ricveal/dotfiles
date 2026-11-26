@@ -84,7 +84,8 @@ touch "${HOME}/.hushlogin"
 ###############################################################################
 
 step "Linking config files"
-mkdir -p "${HOME}/.config"
+# Extension points for extra config layers
+mkdir -p "${HOME}/.config/zsh/conf.d" "${HOME}/.config/brewfiles" "${HOME}/.ssh/config.d"
 rm -f "${HOME}/.zshrc"
 ln -s "${HOME}/dotfiles/config/bash/macos/rc" "${HOME}/.zshrc"
 ln -s "${HOME}/dotfiles/config/git/.gitconfig" "${HOME}/.gitconfig"
@@ -98,6 +99,7 @@ ln -s "${HOME}/dotfiles/config/mise" "${HOME}/.config/mise"
 ln -s "${HOME}/dotfiles/config/nvim" "${HOME}/.config/nvim"
 ln -s "${HOME}/dotfiles/config/aerospace" "${HOME}/.config/aerospace"
 ln -s "${HOME}/dotfiles/config/karabiner.edn" "${HOME}/.config/karabiner.edn"
+ln -s "${HOME}/dotfiles/config/ssh/config" "${HOME}/.ssh/config"
 
 ###############################################################################
 # 6. Tools                                                                    #
@@ -143,6 +145,6 @@ Done. Manual steps left:
   - System Settings → Screen Saver: pick a built-in saver
   - System Settings → Lock Screen: confirm the saver starts after 5 minutes
   - Install apps not in the Brewfile: AutoFirma, Configurador FNMT
-  - Copy ~/.npmrc and per-host ~/.ssh/config from your backup
+  - Clone any extra dotfiles layers and run their install.sh
   - Log in to everything (1Password first)
 EOF

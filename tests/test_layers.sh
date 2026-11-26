@@ -1,0 +1,46 @@
+# Extension points: zsh conf.d, git include/identity, ssh config.d, cleanup.
+source "$(dirname "$0")/lib.sh"
+ORIG_PATH=$PATH
+
+# --- zsh conf.d
+mk_home
+mkdir -p "$HOME/.config/zsh/conf.d"
+echo 'export LAYER_A=1' > "$HOME/.config/zsh/conf.d/a.zsh"
+echo 'export LAYER_B=$LAYER_A' > "$HOME/.config/zsh/conf.d/b.zsh"
+assert_eq "1" "$(zsh -fc "source $REPO/config/bash/layers.zsh; echo \$LAYER_B" 2>&1)" "conf.d files are sourced in order"
+
+mk_home
+out=$(zsh -fc "source $REPO/config/bash/layers.zsh" 2>&1); rc=$?
+assert_eq "0:" "$rc:$out" "missing conf.d is fine"
+
+for rc_file in config/bash/macos/rc config/bash/rc; do
+  assert_eq "1" "$(grep -c 'config/bash/layers.zsh' "$REPO/$rc_file")" "$rc_file loads layers"
+  assert_eq "0" "$(grep -c 'variables.zsh' "$REPO/$rc_file")" "$rc_file has no broken variables source"
+done
+
+# --- git
+GC="$REPO/config/git/.gitconfig"
+assert_eq "true" "$(git config --file "$GC" user.useConfigOnly)" "gitconfig useConfigOnly"
+assert_eq "~/.gitconfig.local" "$(git config --file "$GC" include.path)" "gitconfig includes ~/.gitconfig.local"
+assert_eq "0" "$(grep -c 'includeIf' "$GC")" "gitconfig has no conditional includes"
+
+mk_home
+ln -s "$GC" "$HOME/.gitconfig"
+repo=$(mktemp -d); git -C "$repo" init -q
+assert_fail "git refuses without identity" env -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL -u EMAIL git -C "$repo" commit -q --allow-empty --no-gpg-sign -m x
+printf '[user]\n  name = T\n  email = t@example.com\n' > "$HOME/.gitconfig.local"
+assert_ok "git picks up local include" git -C "$repo" commit -q --allow-empty --no-gpg-sign -m x
+
+# --- ssh
+mk_home
+mkdir -p "$HOME/.ssh/config.d"
+printf 'Host demo\n  HostName example.invalid\n' > "$HOME/.ssh/config.d/x"
+assert_eq "hostname example.invalid" "$(ssh -G -F "$REPO/config/ssh/config" demo 2>/dev/null | grep '^hostname ')" "ssh includes config.d"
+
+# --- cleanup
+for p in scripts/proxy_on.sh scripts/proxy_off.sh scripts/spotify_proxy_on.sh scripts/spotify_proxy_off.sh scripts/focus; do
+  assert_eq "absent" "$([ -e "$REPO/$p" ] && echo present || echo absent)" "removed $p"
+done
+
+PATH=$ORIG_PATH
+finish

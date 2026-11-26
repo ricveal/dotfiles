@@ -1,0 +1,2 @@
+# Per-machine and per-layer hosts live in ~/.ssh/config.d/
+Include ~/.ssh/config.d/*

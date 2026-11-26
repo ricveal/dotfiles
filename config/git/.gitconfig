@@ -158,19 +158,13 @@
   sslVerify = true
 
 # ─────────────────────────────────────────────
-# Config local and personal
+# Identity: never guessed. Each repo or layer sets it explicitly
 # ─────────────────────────────────────────────
-[include]
-  path = ~/dotfiles/config/git/.gitconfig_local
+[user]
+  useConfigOnly = true
 
 # ─────────────────────────────────────────────
-# Identity & signing
+# Per-machine and per-layer settings
 # ─────────────────────────────────────────────
-# [user]
-#   signingkey = ~/.ssh/id_edXXXX.pub
-#
-# ─────────────────────────────────────────────
-# Conditional includes
-# ─────────────────────────────────────────────
-# [includeIf "gitdir:~/work/"]
-#   path = ~/dotfiles-work/.gitconfig_work
+[include]
+  path = ~/.gitconfig.local
