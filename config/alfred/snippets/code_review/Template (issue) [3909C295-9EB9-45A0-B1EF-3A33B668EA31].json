@@ -1,0 +1,9 @@
+{
+  "alfredsnippet" : {
+    "snippet" : "## Why\n<!-- Required. Describe, briefly, why this issue is important. -->\n\n## How\n<!-- Optional. List exact steps (numbered) to implement or reproduce behavior. Screen shots\/casts are welcome. -->\n\n## Notes\n<!-- Optional. Provide additional details (i.e operating system, software version(s), stack dump, etc.) -->\n",
+    "dontautoexpand" : true,
+    "uid" : "3909C295-9EB9-45A0-B1EF-3A33B668EA31",
+    "name" : "Template (issue)",
+    "keyword" : "cri"
+  }
+}

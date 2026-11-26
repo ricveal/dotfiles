@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>fallbacks</key>
+	<array>
+		<string>features.websearch.google.fallback</string>
+		<string>features.websearch.custom.C00C69FD-FD4E-4671-93E9-41D729908F72.fallback</string>
+		<string>features.websearch.custom.DE186785-7708-44C9-A5D5-476F66C65141.fallback</string>
+		<string>features.websearch.custom.7F8871A5-D1D4-413C-972C-377887E6CCA1.fallback</string>
+		<string>features.websearch.wiki.fallback</string>
+	</array>
+</dict>
+</plist>

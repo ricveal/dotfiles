@@ -1,0 +1,9 @@
+{
+  "alfredsnippet" : {
+    "snippet" : "💎 Release new version ",
+    "dontautoexpand" : true,
+    "uid" : "AD653680-611D-481F-92FD-44124264B178",
+    "name" : "New Release",
+    "keyword" : "!rel"
+  }
+}

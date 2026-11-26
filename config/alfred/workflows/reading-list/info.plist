@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.ricveal.internet-utils</string>
+	<key>connections</key>
+	<dict>
+		<key>249215E5-7AFB-405D-8B2A-E71CA424F48F</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>F18DE979-C8EB-498D-AA73-9A68AA72363B</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>3D484740-CB0B-4E57-A6DF-23A40337F774</key>
+		<array/>
+		<key>4E5F8D7B-539F-4568-AB2B-A486F3C54229</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>AF35476B-76F5-4862-ABBB-017A94F93080</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>6C96ED4D-2AB3-4A09-B3ED-22C519FFE781</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>C4DED0BA-F983-44E9-B851-535BC28CAD5B</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>6E973D7F-F0A5-4B39-B94C-18021246AAFE</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>91C2E2EF-D12A-471C-AC48-909C9D72FE98</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>91C2E2EF-D12A-471C-AC48-909C9D72FE98</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>249215E5-7AFB-405D-8B2A-E71CA424F48F</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>C4DED0BA-F983-44E9-B851-535BC28CAD5B</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>3D484740-CB0B-4E57-A6DF-23A40337F774</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Ricardo Vega</string>
+	<key>description</key>
+	<string></string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Reading List and Social Media Publication</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>0</integer>
+				<key>keyword</key>
+				<string>mark</string>
+				<key>subtext</key>
+				<string></string>
+				<key>text</key>
+				<string>Save to bookmarks</string>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>6E973D7F-F0A5-4B39-B94C-18021246AAFE</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<false/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string></string>
+				<key>title</key>
+				<string>URL saved to bookmarks</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>F18DE979-C8EB-498D-AA73-9A68AA72363B</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>inputmode</key>
+				<integer>0</integer>
+				<key>outputmode</key>
+				<integer>0</integer>
+				<key>shortcut</key>
+				<string>Guardar Bookmark</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.automation.runshortcut</string>
+			<key>uid</key>
+			<string>249215E5-7AFB-405D-8B2A-E71CA424F48F</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>inputstring</key>
+				<string></string>
+				<key>matchcasesensitive</key>
+				<true/>
+				<key>matchmode</key>
+				<integer>2</integer>
+				<key>matchstring</key>
+				<string>https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&amp;//=]*)</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.utility.filter</string>
+			<key>uid</key>
+			<string>91C2E2EF-D12A-471C-AC48-909C9D72FE98</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>save</string>
+				<key>subtext</key>
+				<string></string>
+				<key>text</key>
+				<string>Add to Reading List</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>4E5F8D7B-539F-4568-AB2B-A486F3C54229</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>68</integer>
+				<key>script</key>
+				<string>tell application "Google Chrome"
+    set pageUrl to get URL of active tab of first window
+end tell
+tell application "Safari" to add reading list item pageUrl
+display notification pageUrl with title "Added to Reading List"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>6</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>AF35476B-76F5-4862-ABBB-017A94F93080</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>68</integer>
+				<key>script</key>
+				<string>const frontmost_app_name = Application('System Events').applicationProcesses.where({ frontmost: true }).name()[0]
+const frontmost_app = Application(frontmost_app_name)
+
+const chromium_variants = ['Google Chrome', 'Chromium', 'Opera', 'Vivaldi', 'Brave Browser', 'Microsoft Edge']
+const webkit_variants = ['Safari', 'Webkit']
+
+if (chromium_variants.some(app_name =&gt; frontmost_app_name.startsWith(app_name))) {
+  var current_tab_title = frontmost_app.windows[0].activeTab.name()
+  var current_tab_url = frontmost_app.windows[0].activeTab.url()
+} else if (webkit_variants.some(app_name =&gt; frontmost_app_name.startsWith(app_name))) {
+  var current_tab_title = frontmost_app.documents[0].name()
+  var current_tab_url = frontmost_app.documents[0].url()
+} else {
+  throw new Error('You need a supported browser as your frontmost app')
+}
+
+current_tab_url</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>7</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>C4DED0BA-F983-44E9-B851-535BC28CAD5B</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>escaping</key>
+				<integer>0</integer>
+				<key>script</key>
+				<string>export SCHEDULER_TOKEN="{var:SCHEDULER_TOKEN}"
+export SCHEDULER_API="{var:SCHEDULER_API}"
+node ~/code/side_projects/social-cli/src/cli.js {query}</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.terminalcommand</string>
+			<key>uid</key>
+			<string>3D484740-CB0B-4E57-A6DF-23A40337F774</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>social</string>
+				<key>subtext</key>
+				<string>Get current URL and schedule it</string>
+				<key>text</key>
+				<string>Publish on Social Scheduler</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>6C96ED4D-2AB3-4A09-B3ED-22C519FFE781</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>This workflow does two things:
+
+- Gets the current URL from Chrome and adds it to Safari Reading List
+- Gets current URL (from Chrome or Safari) and sends it to Social Media Scheduler.
+
+The last action requires @ricveal/social-cli
+
+Remember to set the following environment variables
+
+- SCHEDULER_TOKEN
+- SCHEDULER_API</string>
+	<key>uidata</key>
+	<dict>
+		<key>249215E5-7AFB-405D-8B2A-E71CA424F48F</key>
+		<dict>
+			<key>xpos</key>
+			<real>495.0</real>
+			<key>ypos</key>
+			<real>25.0</real>
+		</dict>
+		<key>3D484740-CB0B-4E57-A6DF-23A40337F774</key>
+		<dict>
+			<key>xpos</key>
+			<real>555.0</real>
+			<key>ypos</key>
+			<real>360.0</real>
+		</dict>
+		<key>4E5F8D7B-539F-4568-AB2B-A486F3C54229</key>
+		<dict>
+			<key>xpos</key>
+			<real>135.0</real>
+			<key>ypos</key>
+			<real>185.0</real>
+		</dict>
+		<key>6C96ED4D-2AB3-4A09-B3ED-22C519FFE781</key>
+		<dict>
+			<key>xpos</key>
+			<real>140.0</real>
+			<key>ypos</key>
+			<real>360.0</real>
+		</dict>
+		<key>6E973D7F-F0A5-4B39-B94C-18021246AAFE</key>
+		<dict>
+			<key>xpos</key>
+			<real>130.0</real>
+			<key>ypos</key>
+			<real>25.0</real>
+		</dict>
+		<key>91C2E2EF-D12A-471C-AC48-909C9D72FE98</key>
+		<dict>
+			<key>xpos</key>
+			<real>355.0</real>
+			<key>ypos</key>
+			<real>55.0</real>
+		</dict>
+		<key>AF35476B-76F5-4862-ABBB-017A94F93080</key>
+		<dict>
+			<key>xpos</key>
+			<real>420.0</real>
+			<key>ypos</key>
+			<real>185.0</real>
+		</dict>
+		<key>C4DED0BA-F983-44E9-B851-535BC28CAD5B</key>
+		<dict>
+			<key>xpos</key>
+			<real>355.0</real>
+			<key>ypos</key>
+			<real>360.0</real>
+		</dict>
+		<key>F18DE979-C8EB-498D-AA73-9A68AA72363B</key>
+		<dict>
+			<key>xpos</key>
+			<real>695.0</real>
+			<key>ypos</key>
+			<real>25.0</real>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string></string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string></string>
+			<key>label</key>
+			<string>Scheduler token</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>SCHEDULER_TOKEN</string>
+		</dict>
+	</array>
+	<key>variables</key>
+	<dict>
+		<key>SCHEDULER_API</key>
+		<string>http://social.ricveal.com/social</string>
+	</dict>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string>https://ricveal.com</string>
+</dict>
+</plist>

@@ -1,0 +1,9 @@
+{
+  "alfredsnippet" : {
+    "snippet" : "**Why**\n\n{cursor}\n\n**How**\n\n**Notes**\n",
+    "dontautoexpand" : true,
+    "uid" : "1A22FA87-7911-4F04-9E32-36A088A479C8",
+    "name" : "Issue (body)",
+    "keyword" : "ib"
+  }
+}

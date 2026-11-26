@@ -1,0 +1,9 @@
+{
+  "alfredsnippet" : {
+    "snippet" : "**Goals**\n\n{cursor}\n\n**Risks**\n",
+    "dontautoexpand" : true,
+    "uid" : "B47B6580-9FD1-45FA-A772-8407C6F96E09",
+    "name" : "Epic (body)",
+    "keyword" : "eb"
+  }
+}

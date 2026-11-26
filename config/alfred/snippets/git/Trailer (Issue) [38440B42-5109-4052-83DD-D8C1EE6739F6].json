@@ -1,0 +1,9 @@
+{
+  "alfredsnippet" : {
+    "snippet" : "Issue: {cursor}",
+    "dontautoexpand" : true,
+    "uid" : "38440B42-5109-4052-83DD-D8C1EE6739F6",
+    "name" : "Trailer (Issue)",
+    "keyword" : "gti"
+  }
+}

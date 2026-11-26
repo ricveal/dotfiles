@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.ricveal.blog-stuff</string>
+	<key>connections</key>
+	<dict>
+		<key>6622B32F-C237-47BE-AF78-BC7F86EB8913</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>E2198121-68BC-49EF-95ED-C94AB8306370</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>A09F564A-4747-44A2-A088-04C8F532EC38</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>CB996D39-6FE9-458D-9E2B-D91613EA2007</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>CB996D39-6FE9-458D-9E2B-D91613EA2007</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>C4023FF0-FBF7-40C8-990D-20E634E19CFA</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>E2198121-68BC-49EF-95ED-C94AB8306370</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>44C872D4-1C0D-4B6A-A109-A2847B200B05</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Ricardo Vega</string>
+	<key>description</key>
+	<string></string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Blog Stuff</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>openwith</key>
+				<string>/Applications/Visual Studio Code.app</string>
+				<key>sourcefile</key>
+				<string></string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.openfile</string>
+			<key>uid</key>
+			<string>C4023FF0-FBF7-40C8-990D-20E634E19CFA</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>0</integer>
+				<key>keyword</key>
+				<string>b:new</string>
+				<key>subtext</key>
+				<string></string>
+				<key>text</key>
+				<string>Create New Post</string>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>A09F564A-4747-44A2-A088-04C8F532EC38</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>adduuid</key>
+				<false/>
+				<key>allowemptyfiles</key>
+				<true/>
+				<key>createintermediatefolders</key>
+				<false/>
+				<key>filename</key>
+				<string>~/code/ricveal.com/content/blog/drafts/{query}.md</string>
+				<key>filetext</key>
+				<string>---
+title: "{query}"
+date: "{date:YYYY-MM-dd} 13:00"
+author: "ricveal"
+category: "Domótica, Internet de las Cosas"
+keywords:
+  - DIY
+  - Hogar
+  - IoT
+  - Arduino
+slug: "{query}"
+published: true
+description:
+  "Puedes construir un termostato inteligente fácilmente aprovechándote de las
+  ventajas de Home Assistant. ¡Y por muy poco dinero!"
+banner: "./images/julian-hochgesang-ihx1LdtnGXw-unsplash.jpg"
+seo_keyword: "termostato inteligente diy home assistant"
+---
+
+Blablabla</string>
+				<key>ignoredynamicplaceholders</key>
+				<false/>
+				<key>relativepathmode</key>
+				<integer>0</integer>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.writefile</string>
+			<key>uid</key>
+			<string>CB996D39-6FE9-458D-9E2B-D91613EA2007</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alignment</key>
+				<integer>0</integer>
+				<key>backgroundcolor</key>
+				<string></string>
+				<key>fadespeed</key>
+				<integer>0</integer>
+				<key>fillmode</key>
+				<integer>0</integer>
+				<key>font</key>
+				<string></string>
+				<key>ignoredynamicplaceholders</key>
+				<false/>
+				<key>largetypetext</key>
+				<string>{query}</string>
+				<key>textcolor</key>
+				<string></string>
+				<key>wrapat</key>
+				<integer>50</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.largetype</string>
+			<key>uid</key>
+			<string>44C872D4-1C0D-4B6A-A109-A2847B200B05</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>week</string>
+				<key>subtext</key>
+				<string></string>
+				<key>text</key>
+				<string>Get week number</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>6622B32F-C237-47BE-AF78-BC7F86EB8913</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>week=$(date "+%V")
+
+echo -n $week</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>11</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>E2198121-68BC-49EF-95ED-C94AB8306370</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string></string>
+	<key>uidata</key>
+	<dict>
+		<key>44C872D4-1C0D-4B6A-A109-A2847B200B05</key>
+		<dict>
+			<key>xpos</key>
+			<real>530</real>
+			<key>ypos</key>
+			<real>375</real>
+		</dict>
+		<key>6622B32F-C237-47BE-AF78-BC7F86EB8913</key>
+		<dict>
+			<key>xpos</key>
+			<real>115</real>
+			<key>ypos</key>
+			<real>375</real>
+		</dict>
+		<key>A09F564A-4747-44A2-A088-04C8F532EC38</key>
+		<dict>
+			<key>xpos</key>
+			<real>120</real>
+			<key>ypos</key>
+			<real>195</real>
+		</dict>
+		<key>C4023FF0-FBF7-40C8-990D-20E634E19CFA</key>
+		<dict>
+			<key>xpos</key>
+			<real>530</real>
+			<key>ypos</key>
+			<real>195</real>
+		</dict>
+		<key>CB996D39-6FE9-458D-9E2B-D91613EA2007</key>
+		<dict>
+			<key>xpos</key>
+			<real>330</real>
+			<key>ypos</key>
+			<real>195</real>
+		</dict>
+		<key>E2198121-68BC-49EF-95ED-C94AB8306370</key>
+		<dict>
+			<key>xpos</key>
+			<real>330</real>
+			<key>ypos</key>
+			<real>375</real>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array/>
+	<key>webaddress</key>
+	<string>https://ricveal.com</string>
+</dict>
+</plist>

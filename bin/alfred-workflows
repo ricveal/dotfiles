@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+#
+# List installed third-party Alfred workflows as Markdown, to reinstall them on
+# a new Mac. Skips linked workflows (they come from a dotfiles layer) and the
+# user's own local ones.
+
+PREFS="${ALFRED_PREFS:-$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences}"
+OWN_AUTHORS="Ricardo Vega|ricveal"
+
+field() { /usr/libexec/PlistBuddy -c "Print :$1" "$2" 2>/dev/null; }
+
+echo "# Third-party Alfred workflows"
+echo
+echo "Installed on the last machine that ran brew-up. Install them from these links."
+echo
+
+for workflow in "$PREFS"/workflows/*; do
+  [[ -L "$workflow" || ! -f "$workflow/info.plist" ]] && continue
+  author=$(field createdby "$workflow/info.plist")
+  [[ "$author" =~ ^($OWN_AUTHORS)$ ]] && continue
+  name=$(field name "$workflow/info.plist")
+  web=$(field webaddress "$workflow/info.plist")
+  echo "- [$name](${web:-https://alfred.app/workflows/}) — ${author:-unknown}"
+done | sort -f

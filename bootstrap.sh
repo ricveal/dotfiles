@@ -154,6 +154,8 @@ Done. Manual steps left:
   - System Settings → Screen Saver: pick a built-in saver
   - System Settings → Lock Screen: confirm the saver starts after 5 minutes
   - Install apps not in the Brewfile: AutoFirma, Configurador FNMT
+  - Open Alfred once, then: alfred-link ~/dotfiles/config/alfred dotfiles
+    (third-party workflows to reinstall: config/alfred/third-party-workflows.md)
   - Clone any extra dotfiles layers and run their install.sh
   - Log in to everything (1Password first)
 EOF

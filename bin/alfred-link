@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+#
+# alfred-link <dir> <prefix> — link a layer's Alfred config into Alfred's
+# preferences: <dir>/preferences and <dir>/snippets replace Alfred's own
+# folders, and each <dir>/workflows/<name> appears as workflow
+# "<prefix>.<name>". Missing parts are skipped. Never replaces a real folder.
+
+set -euo pipefail
+
+SRC=$(cd "$1" && pwd)
+PREFIX=$2
+PREFS="${ALFRED_PREFS:-$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences}"
+
+if [[ ! -d "$PREFS/workflows" ]]; then
+  echo "Alfred preferences not found at $PREFS. Open Alfred once, then run alfred-link again." >&2
+  exit 1
+fi
+
+# link <source> <target> — skip if already linked, stop on anything else
+link() {
+  if [[ -L "$2" && "$(readlink "$2")" == "$1" ]]; then
+    return
+  fi
+  if [[ -e "$2" || -L "$2" ]]; then
+    echo "Refusing to replace $2. Move it away and re-run." >&2
+    exit 1
+  fi
+  ln -s "$1" "$2"
+}
+
+for part in preferences snippets; do
+  [[ -d "$SRC/$part" ]] && link "$SRC/$part" "$PREFS/$part"
+done
+
+for workflow in "$SRC"/workflows/*/; do
+  [[ -f "$workflow/info.plist" ]] || continue
+  name=$(basename "$workflow")
+  link "${workflow%/}" "$PREFS/workflows/$PREFIX.$name"
+done

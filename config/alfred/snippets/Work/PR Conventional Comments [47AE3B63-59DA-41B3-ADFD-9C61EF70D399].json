@@ -1,0 +1,8 @@
+{
+  "alfredsnippet" : {
+    "snippet" : "Please consider using [conventional comments](https:\/\/conventionalcomments.org\/) when reviewing this PR",
+    "uid" : "47AE3B63-59DA-41B3-ADFD-9C61EF70D399",
+    "name" : "PR Conventional Comments",
+    "keyword" : "prcc"
+  }
+}

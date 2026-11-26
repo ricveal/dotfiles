@@ -1,0 +1,76 @@
+# Alfred: preferences, snippets and own workflows linked from a layer; third-party list.
+source "$(dirname "$0")/lib.sh"
+ORIG_PATH=$PATH
+
+# fake_workflow <dir> <name> <author> [web]
+fake_workflow() {
+  mkdir -p "$1"
+  /usr/libexec/PlistBuddy -c "Add :name string $2" -c "Add :createdby string $3" -c "Add :webaddress string ${4:-}" "$1/info.plist" >/dev/null
+}
+
+setup() {
+  mk_home
+  export ALFRED_PREFS="$HOME/Alfred.alfredpreferences"
+  mkdir -p "$ALFRED_PREFS/workflows"
+  SRC="$HOME/layer/alfred"
+  mkdir -p "$SRC/preferences" "$SRC/snippets"
+  fake_workflow "$SRC/workflows/blog" "Blog" "Ricardo Vega"
+}
+
+# --- alfred-link
+setup
+assert_ok "links a layer into Alfred" "$REPO/bin/alfred-link" "$SRC" layer
+assert_eq "$SRC/preferences" "$(readlink "$ALFRED_PREFS/preferences")" "preferences linked"
+assert_eq "$SRC/snippets" "$(readlink "$ALFRED_PREFS/snippets")" "snippets linked"
+assert_eq "$SRC/workflows/blog" "$(readlink "$ALFRED_PREFS/workflows/layer.blog")" "workflow linked"
+assert_ok "second run is fine" "$REPO/bin/alfred-link" "$SRC" layer
+
+setup
+rm -r "$SRC/preferences" "$SRC/snippets"
+assert_ok "a layer with only workflows" "$REPO/bin/alfred-link" "$SRC" layer
+assert_eq "absent" "$([ -e "$ALFRED_PREFS/preferences" ] && echo present || echo absent)" "nothing linked that the layer lacks"
+
+setup
+mkdir -p "$ALFRED_PREFS/snippets" && touch "$ALFRED_PREFS/snippets/mine"
+assert_fail "refuses to replace a real folder" "$REPO/bin/alfred-link" "$SRC" layer
+assert_ok "real folder left intact" test -f "$ALFRED_PREFS/snippets/mine"
+
+setup
+rm -r "$ALFRED_PREFS"
+err=$("$REPO/bin/alfred-link" "$SRC" layer 2>&1); rc=$?
+assert_eq "1:1" "$rc:$(echo "$err" | grep -c 'Open Alfred once')" "no Alfred preferences yet: asks to open Alfred first"
+
+# --- alfred-workflows: third-party only
+setup
+fake_workflow "$ALFRED_PREFS/workflows/a" "Hackerboard" "Vítor Galvão" "https://github.com/alfredapp/hackerboard-workflow/"
+fake_workflow "$ALFRED_PREFS/workflows/b" "Tostadora" "Ricardo Vega"
+fake_workflow "$ALFRED_PREFS/workflows/c" "OpenConnect" "ricveal"
+ln -s "$SRC/workflows/blog" "$ALFRED_PREFS/workflows/layer.blog"
+out=$("$REPO/bin/alfred-workflows")
+assert_eq "1" "$(echo "$out" | grep -c '^- \[Hackerboard\](https://github.com/alfredapp/hackerboard-workflow/) — Vítor Galvão$')" "lists third-party workflows with their link"
+assert_eq "0" "$(echo "$out" | grep -cE 'Tostadora|OpenConnect|Blog')" "skips own and linked workflows"
+
+# --- brew-sync keeps the list current (it records what's installed); brew-up doesn't
+setup
+fake_workflow "$ALFRED_PREFS/workflows/a" "Hackerboard" "Vítor Galvão" "https://example.com"
+shim brew 'exit 0'; shim mas 'exit 0'
+export DOTFILES="$HOME/dot" BREWFILES_DIR="$HOME/brewfiles"
+mkdir -p "$DOTFILES/config/alfred" "$BREWFILES_DIR" && touch "$DOTFILES/Brewfile"
+"$REPO/bin/brew-sync" </dev/null >/dev/null 2>&1
+assert_eq "1" "$(grep -c Hackerboard "$DOTFILES/config/alfred/third-party-workflows.md" 2>/dev/null)" "brew-sync refreshes the third-party list"
+assert_eq "0" "$(grep -c alfred "$REPO/bin/brew-up")" "brew-up doesn't touch the repo"
+unset DOTFILES BREWFILES_DIR
+PATH=$ORIG_PATH
+
+# --- repo content
+A="$REPO/config/alfred"
+for pattern in 'workflows/*/prefs.plist' 'preferences/local/' 'preferences/features/websearch/'; do
+  assert_eq "1" "$(grep -cxF "$pattern" "$A/.gitignore" 2>/dev/null)" ".gitignore has $pattern"
+done
+assert_ok "third-party list versioned" test -s "$A/third-party-workflows.md"
+RL="$A/workflows/reading-list/info.plist"
+assert_eq "0" "$(plutil -extract variables.SCHEDULER_TOKEN raw -o - "$RL" 2>/dev/null | grep -c .)" "reading list token not stored in the workflow"
+assert_eq "SCHEDULER_TOKEN" "$(plutil -extract userconfigurationconfig.0.variable raw -o - "$RL" 2>/dev/null)" "reading list token is a user configuration field"
+assert_eq "1" "$(grep -c 'alfred-link' "$REPO/bootstrap.sh")" "bootstrap mentions alfred-link"
+
+finish

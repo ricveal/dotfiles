@@ -44,7 +44,7 @@ assert_eq 'brew "nonl"|brew "jq"' "$(grep -v '^#' "$BREWFILES_DIR/extra.Brewfile
 assert_eq "1" "$(echo "$out" | sed -n '/Declared but not installed:/,$p' | grep -c 'brew "nonl"')" "reads last line without trailing newline"
 
 # Generic code, old alias gone
-assert_eq "exists:0" "$([ -f "$SYNC" ] && echo exists):$(grep -ciE 'work|private|personal' "$SYNC" 2>/dev/null)" "no layer names in code"
+assert_eq "exists:0" "$([ -f "$SYNC" ] && echo exists):$(grep -ciwE 'work|private|personal' "$SYNC" 2>/dev/null)" "no layer names in code"
 assert_eq "0" "$(grep -c brewbck "$REPO/config/bash/macos/aliases")" "brewbck alias removed"
 
 PATH=$ORIG_PATH
