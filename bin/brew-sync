@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+#
+# Declare new Homebrew installs in a Brewfile of your choice.
+#
+# Compares what is installed (`brew bundle dump`) with what is declared in the
+# core Brewfile plus any extra Brewfiles linked into ~/.config/brewfiles/
+# (*.Brewfile). Only undeclared entries are asked about; nothing is written
+# without an answer. Entries are matched by type and name (mas by id), so
+# options and display names don't matter.
+
+set -euo pipefail
+
+CORE="${DOTFILES:-${HOME}/dotfiles}/Brewfile"
+EXTRA_DIR="${BREWFILES_DIR:-${HOME}/.config/brewfiles}"
+ENTRY_RE='^(tap|brew|cask|vscode|npm|go|cargo|uv|mas) "([^"]+)"(.*)$'
+
+# entry_key <line> → "<type> <name>", or "mas <id>"; empty for non-entries
+entry_key() {
+  [[ "$1" =~ $ENTRY_RE ]] || return 0
+  local type=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]} rest=${BASH_REMATCH[3]}
+  if [[ "$type" == mas && "$rest" =~ id:\ *([0-9]+) ]]; then
+    echo "mas ${BASH_REMATCH[1]}"
+    return
+  fi
+  echo "$type $name"
+}
+
+# Brewfiles to choose from: core first, then extras in lexical order
+targets=("$CORE")
+labels=("core")
+for f in "$EXTRA_DIR"/*.Brewfile; do
+  [[ -e "$f" ]] || continue
+  targets+=("$f")
+  labels+=("$(basename "$f" .Brewfile)")
+done
+
+tmp_dir=$(mktemp -d)
+trap 'rm -rf "$tmp_dir"' EXIT
+
+# Declared keys across every Brewfile
+for f in "${targets[@]}"; do
+  [[ -f "$f" ]] || continue
+  while IFS= read -r line; do entry_key "$line"; done < "$f"
+done | sort -u > "$tmp_dir/declared"
+
+# Installed entries, keeping each one's description comment
+brew bundle dump --file=- --force > "$tmp_dir/installed"
+: > "$tmp_dir/installed_keys"
+new_count=0
+comment=""
+while IFS= read -r line; do
+  if [[ "$line" == \#* ]]; then
+    comment=$line
+    continue
+  fi
+  key=$(entry_key "$line")
+  [[ -n "$key" ]] || { comment=""; continue; }
+  echo "$key" >> "$tmp_dir/installed_keys"
+  if ! grep -qxF "$key" "$tmp_dir/declared"; then
+    printf '%s\n%s\n' "$comment" "$line" >> "$tmp_dir/new"
+    new_count=$((new_count + 1))
+  fi
+  comment=""
+done < "$tmp_dir/installed"
+
+# Ask about each undeclared entry (EOF or an invalid answer = skip)
+if (( new_count == 0 )); then
+  echo "Nothing new to declare."
+else
+  while IFS= read -r comment <&3 && IFS= read -r line <&3; do
+    echo
+    echo "Not declared: $line"
+    for i in "${!labels[@]}"; do echo "  $((i + 1))) ${labels[$i]}"; done
+    echo "  s) skip"
+    answer=""
+    read -r -p "> " answer || true
+    if [[ "$answer" =~ ^[0-9]+$ ]] && (( answer >= 1 && answer <= ${#targets[@]} )); then
+      target=${targets[$((answer - 1))]}
+      [[ -n "$comment" ]] && echo "$comment" >> "$target"
+      echo "$line" >> "$target"
+      echo "  → ${labels[$((answer - 1))]}"
+    fi
+  done 3< "$tmp_dir/new"
+fi
+
+# Declared entries that aren't installed on this machine
+sort -u "$tmp_dir/installed_keys" -o "$tmp_dir/installed_keys"
+missing=$(comm -23 "$tmp_dir/declared" "$tmp_dir/installed_keys")
+if [[ -n "$missing" ]]; then
+  echo
+  echo "Declared but not installed:"
+  for f in "${targets[@]}"; do
+    [[ -f "$f" ]] || continue
+    while IFS= read -r line; do
+      key=$(entry_key "$line")
+      [[ -n "$key" ]] && grep -qxF "$key" <<< "$missing" && echo "  $line"
+    done < "$f"
+  done
+fi
+exit 0
