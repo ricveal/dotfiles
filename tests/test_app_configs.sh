@@ -14,4 +14,12 @@ assert_eq "1" "$(grep -c 'config/opencode/opencode.json' "$B")" "bootstrap links
 assert_eq "1" "$(grep -c 'config/opencode/tui.json' "$B")" "bootstrap links opencode tui"
 assert_ok "bootstrap parses" bash -n "$B"
 
+# Claude Code: generic rules and settings (layer-specific rules come from each layer)
+C="$REPO/config/claude"
+assert_ok "general rules versioned" test -s "$C/rules/general.md"
+assert_ok "claude settings are valid JSON" jq -e . "$C/settings.json"
+assert_eq "1" "$(grep -c 'config/claude/rules/general.md' "$B")" "bootstrap links the general rules"
+assert_eq "1" "$(grep -c 'config/claude/settings.json' "$B")" "bootstrap links claude settings"
+assert_eq "0" "$(grep -ciE 'consultant|employ|a client|the client' "$C/rules/general.md")" "general rules carry no work context"
+
 finish

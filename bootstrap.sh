@@ -110,6 +110,11 @@ ln -s "${HOME}/dotfiles/config/vscode/snippets" "${VSCODE_USER}/snippets"
 ln -s "${HOME}/dotfiles/config/opencode/opencode.json" "${HOME}/.config/opencode/opencode.json"
 ln -s "${HOME}/dotfiles/config/opencode/tui.json" "${HOME}/.config/opencode/tui.json"
 
+# Claude Code: generic rules and settings (each dotfiles layer adds its own rules)
+mkdir -p "${HOME}/.claude/rules"
+ln -s "${HOME}/dotfiles/config/claude/rules/general.md" "${HOME}/.claude/rules/general.md"
+ln -s "${HOME}/dotfiles/config/claude/settings.json" "${HOME}/.claude/settings.json"
+
 ###############################################################################
 # 6. Tools                                                                    #
 ###############################################################################
