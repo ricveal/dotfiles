@@ -80,6 +80,7 @@ mk_home; shim uname "echo Linux"; fake_plugin age-plugin-tpm age1tpm1fake; touch
 out=$(AGE_KEYGEN_HW_TPM="$HOME/tpm" "$KEYGEN" 2>/dev/null)
 assert_eq "1" "$(grep -c -- '--pin' "$HOME/plugin.log")" "keygen uses TPM with PIN on Linux"
 assert_eq "age1tpm1fake" "$(echo "$out" | tail -1)" "keygen prints TPM recipient last"
+assert_eq "1" "$(grep -c -- '-y --tpm-recipient' "$HOME/plugin.log")" "keygen asks for the age1tpm recipient (sops can't encrypt to age1tag)"
 
 mk_home; shim uname "echo Darwin"; fake_plugin age-plugin-se age1se1fake
 mkdir -p "$HOME/.config/sops/age"; echo original > "$HOME/.config/sops/age/keys.txt"

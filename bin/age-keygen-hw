@@ -2,7 +2,8 @@
 #
 # Create this machine's age identity, bound to its hardware when possible:
 #   macOS          → Secure Enclave (Touch ID)
-#   Linux + TPM    → TPM 2.0 (PIN)
+#   Linux + TPM    → TPM 2.0 (PIN); prints the age1tpm recipient, since sops
+#                    can only encrypt to age1tag with age-plugin-tag
 #   anything else  → passphrase-protected key file
 # Prints the recipient (public key) on the last line.
 
@@ -44,7 +45,7 @@ case "$(uname -s)" in
   Linux)
     if [[ -e "$TPM_DEVICE" ]]; then
       age-plugin-tpm --generate --pin -o "$tmp" >&2
-      recipient=$(age-plugin-tpm -y "$tmp")
+      recipient=$(age-plugin-tpm -y --tpm-recipient "$tmp")
       mv "$tmp" "${KEYS_DIR}/keys.txt"
       echo "$recipient"
     else
