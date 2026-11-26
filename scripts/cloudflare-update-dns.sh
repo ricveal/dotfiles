@@ -14,7 +14,7 @@
 # calling the API with an empty one
 for var in CLOUDFLARE_ZONE CLOUDFLARE_DNS_RECORD CLOUDFLARE_API_TOKEN; do
   if [ -z "${!var:-}" ]; then
-    echo "Missing $var: run this script through with-secrets" >&2
+    echo "Missing $var: add it to the sops file and run this script through with-secrets" >&2
     exit 1
   fi
 done

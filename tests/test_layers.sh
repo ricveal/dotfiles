@@ -38,6 +38,7 @@ mk_home; shim curl 'echo called >> "$HOME/curl.log"'
 out=$(CLOUDFLARE_ZONE=z CLOUDFLARE_DNS_RECORD=r CLOUDFLARE_API_TOKEN= bash "$REPO/scripts/cloudflare-update-dns.sh" 2>&1); rc=$?
 assert_eq "1:absent" "$rc:$([ -e "$HOME/curl.log" ] && echo present || echo absent)" "dns script stops before the API when a credential is missing"
 assert_eq "1" "$(echo "$out" | grep -c CLOUDFLARE_API_TOKEN)" "dns script names the missing credential"
+assert_eq "1" "$(echo "$out" | grep -c 'add it to the sops file')" "dns script says where the credential goes"
 assert_eq "0" "$(grep -c 'cloudflare.config.sh' "$REPO/scripts/cloudflare-update-dns.sh")" "dns script has no in-repo config fallback"
 
 # Scoped API token (Bearer), not the account-wide global key
@@ -55,6 +56,8 @@ mk_home
 assert_eq "1" "$(env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c "source $REPO/config/bash/rc; source $REPO/config/bash/rc; echo \$PATH" 2>/dev/null | tr : '\n' | grep -c '/dotfiles/bin$')" "linux rc puts dotfiles/bin on PATH once"
 assert_eq "1" "$(grep -c '^typeset -U path PATH' "$REPO/config/bash/macos/rc")" "macos rc keeps PATH entries unique"
 assert_ok "dns script syntax" bash -n "$REPO/scripts/cloudflare-update-dns.sh"
+# Layers run it directly (with-secrets <file> ~/dotfiles/scripts/…), not via bash
+assert_eq "100755" "$(git -C "$REPO" ls-files -s scripts/cloudflare-update-dns.sh | cut -d' ' -f1)" "dns script is executable in git"
 
 # --- git
 GC="$REPO/config/git/.gitconfig"
