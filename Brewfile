@@ -1,6 +1,5 @@
 tap "anomalyco/tap"
 tap "asmvik/formulae", "https://github.com/asmvik/homebrew-formulae.git", trusted: true
-tap "bbc/audiowaveform", trusted: true
 tap "buo/cask-upgrade", trusted: true
 tap "github/gh", trusted: true
 tap "nikitabobko/tap", trusted: true
@@ -91,8 +90,6 @@ brew "zoxide"
 brew "zsh"
 # The AI coding agent built for the terminal.
 brew "anomalyco/tap/opencode", trusted: true
-# Generate waveform data and render waveform images from audio files
-brew "bbc/audiowaveform/audiowaveform"
 # karabiner configurator
 brew "yqrashawn/goku/goku"
 # Password manager that keeps all passwords secure behind one password
