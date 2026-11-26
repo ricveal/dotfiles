@@ -1,5 +1,9 @@
 export DOTFILES=$HOME/dotfiles
-export PATH="$DOTFILES/bin:$PATH"
+# Once only: the rc is sourced again by nested shells and tmux
+case ":$PATH:" in
+  *":$DOTFILES/bin:"*) ;;
+  *) export PATH="$DOTFILES/bin:$PATH" ;;
+esac
 
 # Custom functions
 source $DOTFILES/config/bash/functions

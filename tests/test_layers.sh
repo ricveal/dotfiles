@@ -42,7 +42,9 @@ assert_eq "0" "$(grep -c 'cloudflare.config.sh' "$REPO/scripts/cloudflare-update
 for f in config/bash/functions config/bash/aliases config/bash/layers.sh config/bash/secrets.sh; do
   assert_ok "bash parses $f" bash -n "$REPO/$f"
 done
-assert_eq "1" "$(grep -c 'DOTFILES/bin' "$REPO/config/bash/rc")" "linux rc puts dotfiles/bin on PATH"
+mk_home
+assert_eq "1" "$(env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c "source $REPO/config/bash/rc; source $REPO/config/bash/rc; echo \$PATH" 2>/dev/null | tr : '\n' | grep -c '/dotfiles/bin$')" "linux rc puts dotfiles/bin on PATH once"
+assert_eq "1" "$(grep -c '^typeset -U path PATH' "$REPO/config/bash/macos/rc")" "macos rc keeps PATH entries unique"
 assert_ok "dns script syntax" bash -n "$REPO/scripts/cloudflare-update-dns.sh"
 
 # --- git
