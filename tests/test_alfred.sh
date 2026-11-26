@@ -2,6 +2,12 @@
 source "$(dirname "$0")/lib.sh"
 ORIG_PATH=$PATH
 
+# Alfred is macOS-only, and so are PlistBuddy and plutil, which these tests need
+if [[ $(uname) != Darwin ]]; then
+  echo "SKIP Alfred tests need macOS"
+  exit 0
+fi
+
 # fake_workflow <dir> <name> <author> [web]
 fake_workflow() {
   mkdir -p "$1"
