@@ -19,6 +19,16 @@ echo 'export ZONLY=1; setopt nullglob' > "$HOME/.config/zsh/conf.d/w.zsh"
 assert_eq "unset" "$(bash -c "source $REPO/config/bash/layers.sh 2>&1; echo \${ZONLY:-unset}")" "bash skips .zsh layer files"
 assert_eq "1" "$(zsh -fc "source $REPO/config/bash/layers.sh; echo \$ZONLY")" "zsh loads .zsh layer files"
 
+# Layers load with the user's own glob options, and keep the ones they set
+mk_home; mkdir -p "$HOME/.config/zsh/conf.d"
+echo '[[ -o nullglob ]] && echo on || echo off' > "$HOME/.config/zsh/conf.d/a.zsh"
+assert_eq "off" "$(zsh -fc "source $REPO/config/bash/layers.sh")" "zsh layers load without nullglob forced on"
+echo 'setopt nullglob' > "$HOME/.config/zsh/conf.d/a.zsh"
+assert_eq "on" "$(zsh -fc "source $REPO/config/bash/layers.sh; [[ -o nullglob ]] && echo on || echo off")" "zsh layer's own nullglob is kept"
+mk_home; mkdir -p "$HOME/.config/zsh/conf.d"
+echo 'export LAYER_A=1' > "$HOME/.config/zsh/conf.d/a.sh"
+assert_eq "1:off" "$(bash -O failglob -c "source $REPO/config/bash/layers.sh 2>/dev/null; shopt -q nullglob && n=on || n=off; echo \${LAYER_A:-unset}:\$n")" "bash with failglob loads layers and restores nullglob"
+
 for rc_file in config/bash/macos/rc config/bash/rc; do
   assert_eq "1" "$(grep -c 'config/bash/layers.sh' "$REPO/$rc_file")" "$rc_file loads layers"
   assert_eq "1" "$(grep -c 'config/bash/secrets.sh' "$REPO/$rc_file")" "$rc_file loads secrets"
