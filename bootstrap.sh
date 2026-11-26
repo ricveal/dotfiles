@@ -56,7 +56,8 @@ open -a "App Store"
 pause "Log in to the App Store."
 
 step "Installing Brewfile packages"
-brew bundle --file "${DOTFILES}/Brewfile"
+# One failed entry (e.g. an App Store app not on this Apple ID) must not stop the setup
+brew bundle --file "${DOTFILES}/Brewfile" || echo "Some Brewfile entries failed: re-run 'brew bundle' later."
 
 ###############################################################################
 # 4. Shell                                                                    #
@@ -107,12 +108,17 @@ git clone https://github.com/tmux-plugins/tpm "${HOME}/.tmux/plugins/tpm"
 step "mise runtimes"
 mise install
 
-# goku watches ~/.config/karabiner.edn and regenerates karabiner.json
+# goku watches ~/.config/karabiner.edn and writes into the selected profile of
+# karabiner.json, which doesn't exist until Karabiner-Elements first runs
 step "Karabiner (goku)"
+mkdir -p "${HOME}/.config/karabiner"
+echo '{"profiles": [{"name": "Default", "selected": true}]}' > "${HOME}/.config/karabiner/karabiner.json"
 brew services start goku
+goku
 
 step "GitHub CLI"
-gh auth login
+# Under `curl | bash` stdin is the script, so prompts must read the terminal
+gh auth login </dev/tty
 gh extension install mislav/gh-branch
 gh extension install davidraviv/gh-clean-branches
 gh extension install kawarimidoll/gh-graph
