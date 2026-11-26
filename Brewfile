@@ -1,6 +1,5 @@
 tap "anomalyco/tap"
 tap "asmvik/formulae", "https://github.com/asmvik/homebrew-formulae.git", trusted: true
-tap "azure/functions", trusted: true
 tap "bbc/audiowaveform", trusted: true
 tap "buo/cask-upgrade", trusted: true
 tap "github/gh", trusted: true
@@ -28,12 +27,6 @@ brew "azure-cli"
 brew "bash"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
-# Yet another cross-platform graphical process/system monitor
-brew "bottom"
-# New way to see and navigate directory trees
-brew "broot"
-# Dependency manager for Cocoa projects
-brew "cocoapods"
 # Container runtimes on MacOS (and Linux) with minimal setup
 brew "colima"
 # Open source multi-tool for exploring and publishing data
@@ -44,48 +37,24 @@ brew "docker"
 brew "docker-compose"
 # Platform keystore credential helper for Docker
 brew "docker-credential-helper"
-# Disk Usage/Free Utility - a better 'df' alternative
-brew "duf"
-# More intuitive version of du in rust
-brew "dust"
 # Perl lib for reading and writing EXIF metadata
 brew "exiftool"
 # Simple, fast and user-friendly alternative to find
 brew "fd"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
-# Infamous electronic fortune-cookie generator
-brew "fortune"
-# Terminal JSON viewer
-brew "fx"
 # Command-line fuzzy finder written in Go
 brew "fzf"
-# GNU compiler collection
-brew "gcc"
 # GitHub command-line tool
 brew "gh"
 # Distributed revision control system
 brew "git"
 # Syntax-highlighting pager for git and diff output
 brew "git-delta"
-# Small git utilities
-brew "git-extras"
-# GNU implementation of the famous stream editor
-brew "gnu-sed"
-# GNU Privacy Guard (OpenPGP)
-brew "gnupg"
 # Open source programming language to build simple/reliable/efficient software
 brew "go"
-# Improved top (interactive process viewer)
-brew "htop"
 # User-friendly cURL replacement (command-line HTTP client)
 brew "httpie"
-# Add GitHub support to git on the command-line
-brew "hub"
-# Command-line benchmarking tool
-brew "hyperfine"
-# Get events and tasks from the macOS calendar database
-brew "ical-buddy"
 # Tools and libraries to manipulate images in select formats
 brew "imagemagick"
 # Feature-rich interactive Jira CLI
@@ -100,60 +69,28 @@ brew "llm"
 brew "lsd"
 # Mac App Store command-line interface
 brew "mas"
-# Java-based project management
-brew "maven"
 # Polyglot runtime manager (asdf rust clone)
 brew "mise"
-# Simple tool to make locally trusted development certificates
-brew "mkcert"
 # Message broker implementing the MQTT protocol
 brew "mosquitto"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
-# Port scanning utility for large networks
-brew "nmap"
 # Open client for Cisco AnyConnect VPN
 brew "openconnect"
 # OpenBSD freely-licensed SSH connectivity tools
 brew "openssh"
 # Drop-in replacement for Terraform. Infrastructure as Code Tool
 brew "opentofu"
-# SSL/TLS VPN implementing OSI layer 2 or 3 secure network extension
-brew "openvpn"
-# General-purpose scripting language
-brew "php"
-# Pinentry for GPG on Mac
-brew "pinentry-mac"
-# Draw UML diagrams
-brew "plantuml"
 # Python package management tool
 brew "poetry"
-# PDF rendering library (based on the xpdf-3.0 code base)
-brew "poppler"
-# Utilities for manipulating PostScript documents
-brew "psutils"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.11"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.12"
-# Generic machine emulator and virtualizer
-brew "qemu"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Safe, concurrent, practical language
 brew "rust"
-# Intuitive find & replace CLI
-brew "sd"
 # Editor of encrypted files
 brew "sops"
 # CLI utility for manipulating SQLite databases
 brew "sqlite-utils"
-# Version control system designed to be a better CVS
-brew "subversion"
-# Change macOS audio source from the command-line
-brew "switchaudio-osx"
-# User interface to the TELNET protocol
-brew "telnet"
 # Official tldr client written in Rust
 brew "tlrc"
 # Terminal multiplexer
@@ -178,8 +115,6 @@ brew "zoxide"
 brew "zsh"
 # The AI coding agent built for the terminal.
 brew "anomalyco/tap/opencode", trusted: true
-# Azure Functions Core Tools 4.0
-brew "azure/functions/azure-functions-core-tools@4"
 # Generate waveform data and render waveform images from audio files
 brew "bbc/audiowaveform/audiowaveform"
 # karabiner configurator
@@ -202,46 +137,28 @@ cask "android-platform-tools"
 cask "android-studio"
 # Application uninstaller
 cask "appcleaner"
-# Electronics prototyping platform
-cask "arduino-ide"
 # Multi-track audio editor and recorder
 cask "audacity"
 # Records audio from any application
 cask "audio-hijack"
-# Integrated CAD, CAM, CAE, and PCB software
-cask "autodesk-fusion"
 # Tool to flash OS images to SD cards & USB drives
 cask "balenaetcher"
-# Display management tool
-cask "betterdisplay"
 # 3D creation suite
 cask "blender"
-# E-books management software
-cask "calibre"
 # Anthropic's official Claude AI desktop app
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code"
-# Write, edit, and chat about your code with AI
-cask "cursor"
-# API documentation browser and code snippet manager
-cask "dash"
 # Universal database tool and SQL client
 cask "dbeaver-community"
-# Run Stable Diffusion locally
-cask "diffusionbee"
 # Online diagram software
 cask "drawio"
 # Control your Elgato key lights
 cask "elgato-control-center"
-# Audio playback
-cask "farrago"
 # Collaborative team software
 cask "figma"
 # Web browser
 cask "firefox"
-# Web browser
-cask "firefox@developer-edition"
 # Flip clock screensaver
 cask "fliqlo"
 cask "font-b612"
@@ -269,10 +186,6 @@ cask "imageoptim"
 cask "inkscape"
 # HTTP and GraphQL Client
 cask "insomnia"
-# Java IDE by JetBrains
-cask "intellij-idea"
-# Terminal emulator as alternative to Apple's Terminal app
-cask "iterm2"
 # Keyboard customiser
 cask "karabiner-elements"
 # File archiver
@@ -283,16 +196,12 @@ cask "keyboard-maestro"
 cask "lm-studio"
 # Software for Logitech devices
 cask "logi-options+"
-# Screen and video recording software
-cask "loom"
 # Speech recognition tool
 cask "macwhisper"
 # Provides updates to various Microsoft products
 cask "microsoft-auto-update"
 # Office suite
 cask "microsoft-office-businesspro"
-# Cross-platform MQTT 5.0 Desktop Client
-cask "mqttx"
 # Free and open-source RSS reader
 cask "netnewswire"
 # Open-source software for live streaming and screen recording
@@ -303,55 +212,36 @@ cask "obsidian"
 cask "ollama-app"
 # Local-first, agent-native design tool
 cask "open-design"
-# G-code generator for 3D printers
-cask "orcaslicer"
-# Microsoft Project in your browser
-cask "projectlibre"
 # RØDE companion app
 cask "rode-central"
-# Team communication and collaboration software
-cask "slack"
 # Music streaming service
 cask "spotify"
 # Text editor for code, markup and prose
 cask "sublime-text"
-# Application for inspecting installer packages
-cask "suspicious-package"
 # Menu bar manager
 cask "thaw"
-# Free and open-source OpenVPN client
-cask "tunnelblick"
 # Unicode keyboard layout editor
 cask "ukelele"
-# Virtual machines UI using QEMU
-cask "utm"
 # Open-source code editor
 cask "visual-studio-code"
 # Multimedia player
 cask "vlc"
 # GPU-accelerated cross-platform terminal emulator and multiplexer
 cask "wezterm"
-# Open-source version of the X.Org X Window System
-cask "xquartz"
 # Video communication and virtual meeting platform
 cask "zoom"
 mas "1Password for Safari", id: 1569813296
-mas "Aiko", id: 1672085276
 mas "Amazing AI", id: 1660147028
 mas "Amphetamine", id: 937984704
 mas "Day Progress", id: 6450280202
 mas "Hand Mirror", id: 1502839586
 mas "Home Assistant", id: 1099568401
 mas "Keynote", id: 409183694
-mas "MindNode Classic", id: 1289197285
-mas "Next Meeting", id: 1017470484
 mas "Numbers", id: 409203825
 mas "Obsidian Web Clipper", id: 6720708363
 mas "Pages", id: 409201541
 mas "Refined GitHub", id: 1519867270
 mas "Shareful", id: 1522267256
-mas "The Unarchiver", id: 425424353
-mas "Typist", id: 415166115
 mas "Velja", id: 1607635845
 mas "WireGuard", id: 1451685025
 mas "Xcode", id: 497799835
