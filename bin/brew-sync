@@ -105,11 +105,12 @@ if [[ -n "$missing" ]]; then
 fi
 
 # Third-party Alfred workflows aren't Homebrew packages: record them as a list
-ALFRED_PREFS="${ALFRED_PREFS:-$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences}"
 alfred_list="${DOTFILES:-$HOME/dotfiles}/config/alfred/third-party-workflows.md"
-if [[ -d "$ALFRED_PREFS/workflows" && -d "$(dirname "$alfred_list")" ]]; then
-  ALFRED_PREFS="$ALFRED_PREFS" alfred-workflows > "$alfred_list.tmp" && mv "$alfred_list.tmp" "$alfred_list"
+if [[ -d "$(dirname "$alfred_list")" ]] && alfred-workflows > "$alfred_list.tmp" 2>/dev/null; then
+  mv "$alfred_list.tmp" "$alfred_list"
   echo
   echo "Alfred third-party workflows listed in ${alfred_list/#$HOME/\~} (commit it if it changed)."
+else
+  rm -f "$alfred_list.tmp"
 fi
 exit 0

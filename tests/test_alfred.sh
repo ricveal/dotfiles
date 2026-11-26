@@ -40,6 +40,13 @@ rm -r "$ALFRED_PREFS"
 err=$("$REPO/bin/alfred-link" "$SRC" layer 2>&1); rc=$?
 assert_eq "1:1" "$rc:$(echo "$err" | grep -c 'Open Alfred once')" "no Alfred preferences yet: asks to open Alfred first"
 
+setup
+unset ALFRED_PREFS
+mkdir -p "$HOME/Library/Application Support/Alfred" "$HOME/sync/Alfred.alfredpreferences/workflows"
+printf '{"current": "%s"}' "$HOME/sync/Alfred.alfredpreferences" > "$HOME/Library/Application Support/Alfred/prefs.json"
+"$REPO/bin/alfred-link" "$SRC" layer >/dev/null 2>&1
+assert_eq "$SRC/workflows/blog" "$(readlink "$HOME/sync/Alfred.alfredpreferences/workflows/layer.blog")" "finds Alfred's preferences folder from its prefs.json"
+
 # --- alfred-workflows: third-party only
 setup
 fake_workflow "$ALFRED_PREFS/workflows/a" "Hackerboard" "Vítor Galvão" "https://github.com/alfredapp/hackerboard-workflow/"
@@ -62,15 +69,19 @@ assert_eq "0" "$(grep -c alfred "$REPO/bin/brew-up")" "brew-up doesn't touch the
 unset DOTFILES BREWFILES_DIR
 PATH=$ORIG_PATH
 
-# --- repo content
+# --- repo content: Alfred's preferences folder lives in the repo (Alfred sync folder)
 A="$REPO/config/alfred"
-for pattern in 'workflows/*/prefs.plist' 'preferences/local/' 'preferences/features/websearch/'; do
+B="$A/Alfred.alfredpreferences"
+for pattern in 'Alfred.alfredpreferences/workflows/user.workflow.*/' 'Alfred.alfredpreferences/workflows/work.*' 'Alfred.alfredpreferences/workflows/*/prefs.plist'; do
   assert_eq "1" "$(grep -cxF "$pattern" "$A/.gitignore" 2>/dev/null)" ".gitignore has $pattern"
 done
+assert_ok "preferences versioned" test -s "$B/preferences/prefs.plist"
+assert_ok "snippets versioned" test -d "$B/snippets"
+assert_ok "web searches versioned" test -s "$B/preferences/features/websearch/prefs.plist"
 assert_ok "third-party list versioned" test -s "$A/third-party-workflows.md"
-RL="$A/workflows/reading-list/info.plist"
+RL="$B/workflows/reading-list/info.plist"
 assert_eq "0" "$(plutil -extract variables.SCHEDULER_TOKEN raw -o - "$RL" 2>/dev/null | grep -c .)" "reading list token not stored in the workflow"
 assert_eq "SCHEDULER_TOKEN" "$(plutil -extract userconfigurationconfig.0.variable raw -o - "$RL" 2>/dev/null)" "reading list token is a user configuration field"
-assert_eq "1" "$(grep -c 'alfred-link' "$REPO/bootstrap.sh")" "bootstrap mentions alfred-link"
+assert_eq "1" "$(grep -c 'config/alfred' "$REPO/bootstrap.sh")" "bootstrap tells how to point Alfred at the repo"
 
 finish

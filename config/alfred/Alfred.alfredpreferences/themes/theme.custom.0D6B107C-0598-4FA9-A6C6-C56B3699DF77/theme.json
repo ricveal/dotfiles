@@ -1,0 +1,64 @@
+{
+  "alfredtheme" : {
+    "result" : {
+      "textSpacing" : 5,
+      "subtext" : {
+        "size" : 12,
+        "colorSelected" : "#FFFFFFCC",
+        "font" : "System",
+        "color" : "#FFFFFF66"
+      },
+      "shortcut" : {
+        "size" : 16,
+        "colorSelected" : "#FFFFFFFF",
+        "font" : "System",
+        "color" : "#FEFFFF66"
+      },
+      "backgroundSelected" : "#353635FF",
+      "text" : {
+        "size" : 18,
+        "colorSelected" : "#FFFFFFFF",
+        "font" : "System",
+        "color" : "#FFFFFFD8"
+      },
+      "iconPaddingHorizontal" : 10,
+      "roundness" : 21,
+      "paddingVertical" : 8,
+      "iconSize" : 40
+    },
+    "search" : {
+      "backgroundSelected" : "#FF2D88FF",
+      "paddingHorizontal" : 10,
+      "spacing" : 4,
+      "text" : {
+        "size" : 34,
+        "colorSelected" : "#FFFFFFFF",
+        "font" : "System Light",
+        "color" : "#FFFFFFEC"
+      },
+      "background" : "#FFFFFF00",
+      "roundness" : 0,
+      "paddingVertical" : 9
+    },
+    "window" : {
+      "color" : "#191B26FF",
+      "paddingHorizontal" : 0,
+      "width" : 559,
+      "borderPadding" : 64,
+      "borderColor" : "#00000000",
+      "blur" : 15,
+      "roundness" : 20,
+      "paddingVertical" : 0
+    },
+    "credit" : "Ricardo Vega",
+    "separator" : {
+      "color" : "#CBCBCBF3",
+      "thickness" : 0
+    },
+    "scrollbar" : {
+      "color" : "#FF2D88FF",
+      "thickness" : 3
+    },
+    "name" : "Tokyo Night"
+  }
+}

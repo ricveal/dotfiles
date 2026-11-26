@@ -4,14 +4,20 @@
 # a new Mac. Skips linked workflows (they come from a dotfiles layer) and the
 # user's own local ones.
 
-PREFS="${ALFRED_PREFS:-$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences}"
+# Alfred's preferences folder: ALFRED_PREFS, else the one Alfred uses (its
+# prefs.json, which may point at a sync folder), else the default
+alfred_dir="$HOME/Library/Application Support/Alfred"
+current=$(sed -n 's/.*"current" *: *"\(.*\)".*/\1/p' "$alfred_dir/prefs.json" 2>/dev/null | sed 's#\\/#/#g' || true)
+PREFS="${ALFRED_PREFS:-${current:-$alfred_dir/Alfred.alfredpreferences}}"
 OWN_AUTHORS="Ricardo Vega|ricveal"
+
+[[ -d "$PREFS/workflows" ]] || exit 1
 
 field() { /usr/libexec/PlistBuddy -c "Print :$1" "$2" 2>/dev/null; }
 
 echo "# Third-party Alfred workflows"
 echo
-echo "Installed on the last machine that ran brew-up. Install them from these links."
+echo "Installed on the last machine that ran brew-sync. Install them from these links."
 echo
 
 for workflow in "$PREFS"/workflows/*; do

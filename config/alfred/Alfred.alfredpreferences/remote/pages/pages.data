@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>pages</key>
+	<array>
+		<string>0AA9197A-CAA7-4FA4-A835-D2C109913B52</string>
+		<string>6BE0F831-3DCF-484A-91F0-6641984CDFAD</string>
+		<string>2988903C-918B-4987-A3C2-F0810E8D0219</string>
+		<string>C903989F-5491-4910-B7D9-2CC59C2659E9</string>
+		<string>CC7815F6-DFB5-41CA-B142-59DD3C0964CE</string>
+	</array>
+	<key>uid</key>
+	<string>F334BB24-8499-4ECE-85B3-830A882D919D</string>
+</dict>
+</plist>

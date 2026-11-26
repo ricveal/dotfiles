@@ -1,3 +1,8 @@
-workflows/*/prefs.plist
-preferences/local/
-preferences/features/websearch/
+# Third-party workflows are listed in third-party-workflows.md, not copied;
+# local-only workflows stay out too
+Alfred.alfredpreferences/workflows/user.workflow.*/
+# Workflows linked in from other dotfiles layers
+Alfred.alfredpreferences/workflows/work.*
+# Per-workflow settings (tokens, passwords)
+Alfred.alfredpreferences/workflows/*/prefs.plist
+.DS_Store

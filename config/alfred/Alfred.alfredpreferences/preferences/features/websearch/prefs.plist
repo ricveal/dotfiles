@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>customSites</key>
+	<dict>
+		<key>205F918E-716C-4747-B548-A30CAA51B65D</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>rae</string>
+			<key>text</key>
+			<string>Buscar en la RAE</string>
+			<key>url</key>
+			<string>https://dle.rae.es/{query}</string>
+			<key>utf8</key>
+			<true/>
+		</dict>
+		<key>2763A0C8-27FC-4CD1-AF31-CEBDAA20E0B8</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>brew</string>
+			<key>text</key>
+			<string>Homebrew Formula</string>
+			<key>url</key>
+			<string>https://formulae.brew.sh/formula/{query}</string>
+		</dict>
+		<key>44C6B9DA-C292-44D1-8DA7-0E4EE6C34F4C</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>can</string>
+			<key>text</key>
+			<string>Can I Use X in browser Y</string>
+			<key>url</key>
+			<string>https://caniuse.com/#search={query}</string>
+			<key>utf8</key>
+			<true/>
+		</dict>
+		<key>65109CC8-91CC-4B15-8DB4-2632F3E12B05</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>npm</string>
+			<key>text</key>
+			<string>Npm Search</string>
+			<key>url</key>
+			<string>https://npms.io/search?q={query}</string>
+			<key>utf8</key>
+			<true/>
+		</dict>
+		<key>77270089-AC6A-4785-A8F3-C746A336A53D</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>mdn</string>
+			<key>text</key>
+			<string>Search MDN for {query}</string>
+			<key>url</key>
+			<string>https://developer.mozilla.org/en-US/search?q={query}</string>
+			<key>utf8</key>
+			<true/>
+		</dict>
+		<key>7CEF5A7B-6350-4B8A-8B15-4255E9214046</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>cask</string>
+			<key>text</key>
+			<string>Homebrew Cask</string>
+			<key>url</key>
+			<string>https://formulae.brew.sh/cask/{query}</string>
+		</dict>
+		<key>7CFB5EE8-22E7-4779-8E66-6DACF2A2EE6E</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>ghm</string>
+			<key>text</key>
+			<string>My Github</string>
+			<key>url</key>
+			<string>https://github.com/ricveal/{query}</string>
+			<key>utf8</key>
+			<true/>
+		</dict>
+		<key>7F8871A5-D1D4-413C-972C-377887E6CCA1</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>so</string>
+			<key>text</key>
+			<string>Search Stack Overflow for {query}</string>
+			<key>url</key>
+			<string>https://stackoverflow.com/search?q={query}</string>
+		</dict>
+		<key>ADD4E25D-0EB9-477A-9891-6D5EC3500F72</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>watch</string>
+			<key>text</key>
+			<string>Just Watch</string>
+			<key>url</key>
+			<string>https://www.justwatch.com/es/buscar?q={query}</string>
+		</dict>
+		<key>B0A18A07-6A12-4302-81C4-5630F26347D4</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>unsplash</string>
+			<key>text</key>
+			<string>unsplash</string>
+			<key>url</key>
+			<string>https://unsplash.com/s/photos/{query}</string>
+			<key>utf8</key>
+			<true/>
+		</dict>
+		<key>C00C69FD-FD4E-4671-93E9-41D729908F72</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>perplexity</string>
+			<key>text</key>
+			<string>Perplexity</string>
+			<key>url</key>
+			<string>https://www.perplexity.ai/search?q={query}</string>
+		</dict>
+		<key>DE186785-7708-44C9-A5D5-476F66C65141</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>gif</string>
+			<key>text</key>
+			<string>Search Giphy for {query}</string>
+			<key>url</key>
+			<string>https://giphy.com/search/{query}</string>
+		</dict>
+		<key>EAE1C10D-5630-485B-854D-C1159FAE4EC0</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>sumarize</string>
+			<key>text</key>
+			<string>Universal Sumarizer</string>
+			<key>url</key>
+			<string>https://labs.kagi.com/ai/sum?url={query}</string>
+		</dict>
+		<key>F0E8D9C9-446E-400A-9A4F-D7063BE7EC76</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>gh</string>
+			<key>text</key>
+			<string>Github</string>
+			<key>url</key>
+			<string>https://github.com/search?q={query}</string>
+		</dict>
+		<key>F2BFA7CD-AD8B-4797-8E51-38FCFECAE432</key>
+		<dict>
+			<key>enabled</key>
+			<true/>
+			<key>keyword</key>
+			<string>spam</string>
+			<key>text</key>
+			<string>Lista Spam</string>
+			<key>url</key>
+			<string>https://www.listaspam.com/busca.php?Telefono={query}</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

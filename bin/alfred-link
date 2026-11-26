@@ -9,7 +9,11 @@ set -euo pipefail
 
 SRC=$(cd "$1" && pwd)
 PREFIX=$2
-PREFS="${ALFRED_PREFS:-$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences}"
+# Alfred's preferences folder: ALFRED_PREFS, else the one Alfred uses (its
+# prefs.json, which may point at a sync folder), else the default
+alfred_dir="$HOME/Library/Application Support/Alfred"
+current=$(sed -n 's/.*"current" *: *"\(.*\)".*/\1/p' "$alfred_dir/prefs.json" 2>/dev/null | sed 's#\\/#/#g' || true)
+PREFS="${ALFRED_PREFS:-${current:-$alfred_dir/Alfred.alfredpreferences}}"
 
 if [[ ! -d "$PREFS/workflows" ]]; then
   echo "Alfred preferences not found at $PREFS. Open Alfred once, then run alfred-link again." >&2

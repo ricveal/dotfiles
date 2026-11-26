@@ -1,6 +1,6 @@
 # Third-party Alfred workflows
 
-Installed on the last machine that ran brew-up. Install them from these links.
+Installed on the last machine that ran brew-sync. Install them from these links.
 
 - [1Password](https://github.com/alfredapp/1password-workflow/) — Vítor Galvão
 - [Amphetamine Dose](https://github.com/vanstrouble/dose-alfred-workflow.git) — vanstrouble
@@ -9,6 +9,7 @@ Installed on the last machine that ran brew-up. Install them from these links.
 - [Calm Notifications](https://github.com/vitorgalvao/calm-notifications-workflow/) — Vítor Galvão
 - [Clean App](http://khay.es) — Kyle Hayes
 - [Colors v2.0.2](https://github.com/TylerEich/Alfred-Extras) — Tyler Eich
+- [Create markdown file](https://alfred.app/workflows/) — unknown
 - [Deepl-Translate](https://github.com/AlexanderWillner/deepl-alfred-workflow2) — Alexander Willner
 - [DevToys](https://github.com/cage1016/alfred-devtoys) — KAI CHU CHUNG
 - [Document Helper](https://github.com/FireFingers21/alfred-document-helper) — FireFingers21
