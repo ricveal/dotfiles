@@ -13,8 +13,6 @@ brew "adr-tools"
 brew "age"
 # Age plugin for Apple Secure Enclave
 brew "age-plugin-se"
-# Plugin for encrypting files with age and PIV tokens such as YubiKeys
-brew "age-plugin-yubikey"
 # Record and share terminal sessions
 brew "asciinema"
 # Spell checker with better logic than ispell
