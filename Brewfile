@@ -63,8 +63,6 @@ brew "jira-cli"
 brew "jq"
 # Modern load testing tool, using Go and JavaScript
 brew "k6"
-# Access large language models from the command-line
-brew "llm"
 # Clone of ls with colorful output, file type icons, and more
 brew "lsd"
 # Mac App Store command-line interface
@@ -208,8 +206,6 @@ cask "netnewswire"
 cask "obs"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# Get up and running with large language models locally
-cask "ollama-app"
 # Local-first, agent-native design tool
 cask "open-design"
 # RØDE companion app
@@ -231,9 +227,9 @@ cask "wezterm"
 # Video communication and virtual meeting platform
 cask "zoom"
 mas "1Password for Safari", id: 1569813296
-mas "Amazing AI", id: 1660147028
 mas "Amphetamine", id: 937984704
 mas "Day Progress", id: 6450280202
+mas "Draw Things", id: 6444050820
 mas "Hand Mirror", id: 1502839586
 mas "Home Assistant", id: 1099568401
 mas "Keynote", id: 409183694
