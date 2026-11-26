@@ -1,2 +1,12 @@
+# Personal GitHub (hardware security key)
+Host github.com
+    HostName github.com
+    IdentitiesOnly yes
+    AddKeysToAgent no
+    IdentityAgent no
+    IdentityFile ~/.ssh/id_ed25519_sk
+
 # Per-machine and per-layer hosts live in ~/.ssh/config.d/
+# (Match all: the Include must not be scoped to the Host block above)
+Match all
 Include ~/.ssh/config.d/*
