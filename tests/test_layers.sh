@@ -34,7 +34,10 @@ for rc_file in config/bash/macos/rc config/bash/rc; do
   assert_eq "1" "$(grep -c 'config/bash/secrets.sh' "$REPO/$rc_file")" "$rc_file loads secrets"
   assert_eq "0" "$(grep -cE 'variables.zsh|layers.zsh|secrets.zsh|Private / secret' "$REPO/$rc_file")" "$rc_file has no stale lines"
 done
-assert_eq "1" "$(grep -c 'CLOUDFLARE_AUTH_KEY' "$REPO/scripts/cloudflare-update-dns.sh" | awk '{print ($1>0)}')" "dns script accepts env credentials"
+mk_home; shim curl 'echo called >> "$HOME/curl.log"'
+out=$(CLOUDFLARE_ZONE=z CLOUDFLARE_DNS_RECORD=r CLOUDFLARE_AUTH_EMAIL=e CLOUDFLARE_AUTH_KEY= bash "$REPO/scripts/cloudflare-update-dns.sh" 2>&1); rc=$?
+assert_eq "1:absent" "$rc:$([ -e "$HOME/curl.log" ] && echo present || echo absent)" "dns script stops before the API when a credential is missing"
+assert_eq "1" "$(echo "$out" | grep -c CLOUDFLARE_AUTH_KEY)" "dns script names the missing credential"
 assert_eq "0" "$(grep -c 'cloudflare.config.sh' "$REPO/scripts/cloudflare-update-dns.sh")" "dns script has no in-repo config fallback"
 for f in config/bash/functions config/bash/aliases config/bash/layers.sh config/bash/secrets.sh; do
   assert_ok "bash parses $f" bash -n "$REPO/$f"
