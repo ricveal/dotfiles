@@ -129,7 +129,7 @@
          :rules [:media-mode
                  [:-o :rewind];
                  [:-p :play_or_pause];
-                 [{:key :open_bracket} :fastforward];
+                 [{:key :open_bracket} {:ckey :fast_forward}];
                  ;
                  ]}
 
