@@ -25,7 +25,7 @@ _age_identity_ready() {
 }
 
 age-to() {
-  local user=$1 file=$2 keys
+  local user=${1:-} file=${2:-} keys
   if [[ -z "$user" || ! -f "$file" ]]; then
     echo "usage: age-to <github-user> <file>" >&2
     return 1
@@ -45,6 +45,10 @@ age-to() {
 }
 
 age-open() {
+  if [[ $# -lt 1 ]]; then
+    echo "usage: age-open <file.age>" >&2
+    return 1
+  fi
   _age_identity_ready || return 1
   if [[ -n "${SOPS_AGE_KEY_FILE:-}" ]]; then
     age -d -i "$SOPS_AGE_KEY_FILE" "$1"
@@ -60,5 +64,15 @@ with-secrets() {
   fi
   local file=$1; shift
   _age_identity_ready || return 1
-  sops exec-env "$file" "$(printf '%q ' "$@")"
+  sops exec-env "$file" "$(_sh_quote "$@")"
+}
+
+# Single-quote each argument for /bin/sh, which sops runs the command with
+# (printf %q may emit $'...', which dash doesn't understand)
+_sh_quote() {
+  local arg out="" sq="'" escaped="'\\''"
+  for arg in "$@"; do
+    out+="'${arg//$sq/$escaped}' "
+  done
+  printf '%s' "$out"
 }

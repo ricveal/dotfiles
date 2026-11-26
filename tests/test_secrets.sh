@@ -39,12 +39,28 @@ assert_eq "1" "$(echo "$err" | grep -c age-keygen-hw)" "with-secrets without ide
 assert_eq "absent" "$([ -e ran ] && echo present || echo absent)" "with-secrets without identity runs nothing [$SH]"
 err=$(z "with-secrets" 2>&1 >/dev/null); rc=$?
 assert_eq "2:1" "$rc:$(echo "$err" | grep -c '^usage: with-secrets')" "with-secrets without args prints usage [$SH]"
+err=$(LC_ALL=C $SH -c "set -u; source $REPO/config/bash/secrets.sh; age-to" 2>&1); rc=$?
+assert_eq "1:1:0" "$rc:$(echo "$err" | grep -c '^usage: age-to')":"$(echo "$err" | grep -ciE 'unbound|parameter not set')" "age-to without args under set -u prints usage [$SH]"
+err=$(LC_ALL=C $SH -c "set -u; export SOPS_AGE_KEY_FILE=/dev/null; source $REPO/config/bash/secrets.sh; age-open" 2>&1); rc=$?
+assert_eq "1:1:0" "$rc:$(echo "$err" | grep -c '^usage: age-open')":"$(echo "$err" | grep -ciE 'unbound|parameter not set')" "age-open without args under set -u prints usage [$SH]"
 
 mkdir -p .config/sops/age; touch .config/sops/age/keys.age
 assert_eq "age -d $HOME/.config/sops/age/keys.age" "$(z 'echo $SOPS_AGE_KEY_CMD')" "passphrase identity uses SOPS_AGE_KEY_CMD [$SH]"
 
 }
 for SH in bash 'zsh -f'; do run_helpers; done
+
+# with-secrets hands sops a command string that any POSIX sh runs (dash on
+# Debian has no $'...' quoting): capture it with a fake sops and run it in sh
+for SH in bash 'zsh -f'; do
+  mk_home; cd "$HOME" || exit 1
+  shim sops 'printf "%s" "$3" > "$HOME/cmd"'
+  export SOPS_AGE_KEY_FILE=/dev/null
+  $SH -c "source $REPO/config/bash/secrets.sh; with-secrets s.env printf '[%s]' 'two words' \"it's\" \$'t\tb' '\$X' 'ñ'" >/dev/null 2>&1
+  unset SOPS_AGE_KEY_FILE
+  assert_eq "0" "$(grep -c "\$'" "$HOME/cmd")" "with-secrets quoting has no \$'...' [$SH]"
+  assert_eq "[two words][it's][t	b][\$X][ñ]" "$(sh -c "$(cat "$HOME/cmd")")" "with-secrets arguments survive sh [$SH]"
+done
 
 # --- age-keygen-hw
 fake_plugin() { # <name> <recipient>
