@@ -30,6 +30,13 @@
 
 [branch]
   autosetuprebase = always
+  sort = -committerdate      # git branch: most recent first
+
+[tag]
+  sort = -version:refname    # git tag: v1.10 above v1.9
+
+[column]
+  ui = auto                  # branch and tag lists in columns
 
 [merge]
   conflictstyle = zdiff3
@@ -37,6 +44,7 @@
 
 [push]
   default = current
+  autoSetupRemote = true     # first push of a new branch sets its upstream
 
 [fetch]
   prune = true
@@ -50,6 +58,7 @@
 [diff]
   algorithm = histogram
   colorMoved = default
+  mnemonicPrefix = true      # i/ w/ c/ instead of a/ b/
 
 [interactive]
   diffFilter = delta --color-only
@@ -94,6 +103,7 @@
 [commit]
   template = ~/dotfiles/config/git/.git_commit_template
   gpgsign = true
+  verbose = true             # show the diff below the message being written
 
 # ─────────────────────────────────────────────
 # Aliases
