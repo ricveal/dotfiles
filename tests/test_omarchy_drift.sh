@@ -146,6 +146,7 @@ while read -r src target repo; do
   [[ -z $src || $src == \#* ]] && continue
   [[ $repo == - ]] || assert_ok "watched repo path exists: $repo" test -e "$REPO/$repo"
 done < "$WATCH_FILE" 2>/dev/null
+assert_eq "4" "$(grep -cE "^/usr/share/omarchy/config/hypr/[a-z]+\.lua +hypr/[a-z]+\.lua +config/hypr/[a-z]+\.lua$" "$WATCH_FILE")" "omarchy-drift watches the four hypr overrides"
 HOOK="$REPO/config/omarchy/hooks/post-update.d/omarchy-drift"
 assert_ok "hook is executable" test -x "$HOOK"
 assert_eq "1" "$(grep -c 'omarchy-drift" --check' "$HOOK" 2>/dev/null)" "hook runs the check"
