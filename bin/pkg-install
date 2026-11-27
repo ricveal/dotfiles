@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+#
+# Install the Arch packages declared in the Archfile and the layers'
+# (~/.config/archfiles/*.Archfile) that are missing: official ones with
+# `omarchy pkg add`, AUR ones with `omarchy pkg aur add`.
+
+set -euo pipefail
+
+if ! command -v pacman >/dev/null; then
+  echo "pkg-install: no pacman here (Arch only), nothing to do."
+  exit 0
+fi
+
+CORE="${DOTFILES:-${HOME}/dotfiles}/Archfile"
+EXTRA_DIR="${ARCHFILES_DIR:-${HOME}/.config/archfiles}"
+ENTRY_RE='^(pacman|aur) "([^"]+)"'
+
+installed=$(pacman -Qq)
+official=()
+aur=()
+for f in "$CORE" "$EXTRA_DIR"/*.Archfile; do
+  [[ -f "$f" ]] || continue
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ "$line" =~ $ENTRY_RE ]] || continue
+    pkg=${BASH_REMATCH[2]}
+    grep -qxF "$pkg" <<< "$installed" && continue
+    if [[ ${BASH_REMATCH[1]} == aur ]]; then aur+=("$pkg"); else official+=("$pkg"); fi
+  done < "$f"
+done
+
+if (( ${#official[@]} == 0 && ${#aur[@]} == 0 )); then
+  echo "Every declared package is installed."
+  exit 0
+fi
+(( ${#official[@]} )) && omarchy pkg add "${official[@]}"
+(( ${#aur[@]} )) && omarchy pkg aur add "${aur[@]}"
+exit 0

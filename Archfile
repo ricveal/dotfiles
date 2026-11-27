@@ -1,0 +1,64 @@
+# Arch packages for every Omarchy machine, on top of what Omarchy installs (the
+# Linux counterpart of the Brewfile). Record new installs with pkg-sync; install
+# what's missing with pkg-install. Layers: ~/.config/archfiles/*.Archfile.
+
+# Password manager and secure wallet
+pacman "1password"
+# 1Password command line tool
+pacman "1password-cli"
+# A simple, modern and secure file encryption tool
+pacman "age"
+# TPM plugin for age
+pacman "age-plugin-tpm"
+# Android platform tools
+pacman "android-tools"
+# A fully integrated 3D graphics creation suite
+pacman "blender"
+# Fast, Private & Safe Web Browser
+pacman "firefox"
+# Fast, native, feature-rich terminal emulator pushing modern features
+pacman "ghostty"
+# GNU Image Manipulation Program
+pacman "gimp"
+# Syntax-highlighting pager for git and diff output
+pacman "git-delta"
+# The GitHub CLI
+pacman "github-cli"
+# GitHub Copilot CLI, the Copilot coding agent in your terminal
+pacman "github-copilot-cli"
+# Git extension for versioning large files
+pacman "git-lfs"
+# Professional vector graphics editor
+pacman "inkscape"
+# A simple terminal UI for docker and docker-compose, written in Go with the gocui library.
+pacman "lazydocker"
+# Free, open source software for live streaming and recording
+pacman "obs-studio"
+# An innovative superfamily of fonts for code, by GitHub
+pacman "otf-monaspace"
+# rsync for cloud storage
+pacman "rclone"
+# Systems programming language focused on safety, speed and concurrency
+pacman "rust"
+# Editor of encrypted files that supports YAML, JSON, ENV, INI and BINARY formats
+pacman "sops"
+# A proprietary music streaming service
+pacman "spotify"
+# Visual Studio Code (vscode): Editor for building and debugging modern web and cloud applications (official binary version)
+pacman "visual-studio-code-bin"
+# Free and open source cross-platform multimedia player and framework
+pacman "vlc"
+# Command-line YAML, XML, TOML processor - jq wrapper for YAML/XML/TOML documents
+pacman "yq"
+# Command line tool for the YubiKey PIV application
+pacman "yubico-piv-tool"
+# Python library and command line tool for configuring a YubiKey
+pacman "yubikey-manager"
+# Fish-like autosuggestions for zsh
+pacman "zsh-autosuggestions"
+# Additional completion definitions for Zsh
+pacman "zsh-completions"
+# Optimized and extended zsh-syntax-highlighting
+aur "zsh-fast-syntax-highlighting"
+# ZSH port of Fish history search (up arrow)
+pacman "zsh-history-substring-search"

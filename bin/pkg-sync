@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+#
+# Declare new Arch packages in the Archfile or a layer's (the Linux
+# counterpart of brew-sync).
+#
+# Candidates are the packages installed on purpose that nothing else needs
+# (pacman -Qqet), minus those Omarchy installs (its install/*.packages lists)
+# and those in the local ignore list (~/.config/archfiles/ignore). Each
+# undeclared one is asked about: a target list, i(gnore) or s(kip). Nothing is
+# written without an answer.
+
+set -euo pipefail
+
+if ! command -v pacman >/dev/null; then
+  echo "pkg-sync: no pacman here (Arch only), nothing to do."
+  exit 0
+fi
+
+CORE="${DOTFILES:-${HOME}/dotfiles}/Archfile"
+EXTRA_DIR="${ARCHFILES_DIR:-${HOME}/.config/archfiles}"
+IGNORE="$EXTRA_DIR/ignore"
+OMARCHY_INSTALL="${OMARCHY_PATH:-/usr/share/omarchy}/install"
+ENTRY_RE='^(pacman|aur) "([^"]+)"'
+
+# append_line <file> <line> — never glue onto a last line lacking its newline
+append_line() {
+  if [[ -s "$1" && -n "$(tail -c1 "$1")" ]]; then echo >> "$1"; fi
+  echo "$2" >> "$1"
+}
+
+# Lists to choose from: the Archfile first, then the layers in lexical order
+targets=("$CORE")
+labels=("core")
+for f in "$EXTRA_DIR"/*.Archfile; do
+  [[ -e "$f" ]] || continue
+  targets+=("$f")
+  labels+=("$(basename "$f" .Archfile)")
+done
+
+tmp_dir=$(mktemp -d)
+trap 'rm -rf "$tmp_dir"' EXIT
+
+# Declared package names across every list
+for f in "${targets[@]}"; do
+  [[ -f "$f" ]] || continue
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ "$line" =~ $ENTRY_RE ]] && echo "${BASH_REMATCH[2]}"
+  done < "$f"
+done | sort -u > "$tmp_dir/declared"
+
+# What Omarchy installs on this architecture, and what this machine ignores
+for f in "$OMARCHY_INSTALL/omarchy-base.packages" "$OMARCHY_INSTALL/omarchy-other.packages" \
+  "$OMARCHY_INSTALL/omarchy-$(uname -m)-only.packages" "$IGNORE"; do
+  [[ -f "$f" ]] && grep -vE '^\s*(#|$)' "$f" || true
+done | sort -u > "$tmp_dir/excluded"
+
+pacman -Qqm | sort -u > "$tmp_dir/foreign"
+pacman -Qqet | sort -u | comm -23 - "$tmp_dir/excluded" | comm -23 - "$tmp_dir/declared" > "$tmp_dir/new"
+
+# Ask about each undeclared package (EOF or an invalid answer = skip)
+if [[ ! -s "$tmp_dir/new" ]]; then
+  echo "Nothing new to declare."
+else
+  while IFS= read -r pkg <&3; do
+    type=pacman
+    grep -qxF "$pkg" "$tmp_dir/foreign" && type=aur
+    entry="$type \"$pkg\""
+    desc=$(LC_ALL=C pacman -Qi "$pkg" 2>/dev/null | sed -n 's/^Description *: //p' | head -1)
+    echo
+    echo "Not declared: $entry${desc:+  — $desc}"
+    for i in "${!labels[@]}"; do echo "  $((i + 1))) ${labels[$i]}"; done
+    echo "  i) ignore on this machine"
+    echo "  s) skip"
+    answer=""
+    read -r -p "> " answer || true
+    if [[ "$answer" =~ ^[0-9]+$ ]] && (( answer >= 1 && answer <= ${#targets[@]} )); then
+      target=${targets[$((answer - 1))]}
+      [[ -n "$desc" ]] && append_line "$target" "# $desc"
+      append_line "$target" "$entry"
+      echo "  → ${labels[$((answer - 1))]}"
+    elif [[ "$answer" == i ]]; then
+      mkdir -p "$EXTRA_DIR"
+      append_line "$IGNORE" "$pkg"
+      echo "  → ignored"
+    fi
+  done 3< "$tmp_dir/new"
+fi
+
+# Declared packages that aren't installed on this machine
+missing=$(pacman -Qq | sort -u | comm -13 - "$tmp_dir/declared")
+if [[ -n "$missing" ]]; then
+  echo
+  echo "Declared but not installed:"
+  for f in "${targets[@]}"; do
+    [[ -f "$f" ]] || continue
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      [[ "$line" =~ $ENTRY_RE ]] && grep -qxF "${BASH_REMATCH[2]}" <<< "$missing" && echo "  $line"
+    done < "$f"
+  done
+fi
+exit 0

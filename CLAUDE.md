@@ -21,6 +21,7 @@ Extension points a layer can fill:
 | `~/.gitconfig.local` | `[include]` in `config/git/.gitconfig` |
 | `~/.ssh/config.d/*` | `Include` in `config/ssh/config` |
 | `~/.config/brewfiles/*.Brewfile` | `bin/brew-sync` |
+| `~/.config/archfiles/*.Archfile` (and a local `ignore` list) | `bin/pkg-sync`, `bin/pkg-install` |
 | `~/.claude/rules/*.md`, `~/.claude/skills/*` | Claude Code |
 | Alfred workflows | `bin/alfred-link <dir> <prefix>` |
 | `config/nvim/lua/config/work.lua` (git-ignored) | `config/nvim/lua/config/lazy.lua` |
@@ -38,6 +39,11 @@ Multi-step or failure-prone commands become scripts in `bin/`, not aliases.
 `Brewfile` is the core set for every Mac. Record new installs with `brew-sync`,
 never `brew bundle dump`: it asks which Brewfile each item belongs to and also
 refreshes `config/alfred/third-party-workflows.md`. `update` runs `brew-up`.
+
+`Archfile` is the same for Arch/Omarchy: what every Linux machine adds on top
+of what Omarchy installs. Record new installs with `pkg-sync` (it leaves out
+Omarchy's own lists and the local `~/.config/archfiles/ignore`); install what
+is missing with `pkg-install`.
 
 ## App configs
 
