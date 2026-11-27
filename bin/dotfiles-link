@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+#
+# Link this repo's configs into place, on macOS or Linux (Omarchy). Safe to
+# re-run: a target already linked is left alone; anything else in its way
+# (an app's default, an older copy) is kept as <target>.bak.<timestamp>.
+
+set -euo pipefail
+
+DOTFILES="${DOTFILES:-${HOME}/dotfiles}"
+AS="Library/Application Support"
+
+# link <repo path> <target relative to $HOME>
+link() {
+  local src="$DOTFILES/$1" dst="$HOME/$2" backup
+  if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
+    return
+  fi
+
+  # Move whatever is there aside: ln -s onto an existing folder would put
+  # the link inside it instead
+  mkdir -p "$(dirname "$dst")"
+  if [[ -e "$dst" || -L "$dst" ]]; then
+    backup="$dst.bak.$(date +%Y%m%d%H%M%S)"
+    mv "$dst" "$backup"
+    echo "Kept the previous ~/$2 as ~/${backup#"$HOME/"}"
+  fi
+  ln -s "$src" "$dst"
+}
+
+# Extension points for extra config layers
+mkdir -p "$HOME/.config/zsh/conf.d" "$HOME/.ssh/config.d"
+chmod 700 "$HOME/.ssh"
+
+# --- every OS
+link config/zsh/zshrc .zshrc
+link config/starship.toml .config/starship.toml
+link config/git/.gitconfig .gitconfig
+link scripts scripts
+link config/.curlrc .curlrc
+link config/.ripgreprc .ripgreprc
+link config/tmux/tmux.conf .config/tmux/tmux.conf
+link config/ghostty .config/ghostty
+link config/wezterm .config/wezterm
+link config/mise .config/mise
+link config/nvim .config/nvim
+link config/ssh/config .ssh/config
+link config/btop/btop.conf .config/btop/btop.conf
+link config/eza .config/eza
+link config/gh/config.yml .config/gh/config.yml
+link config/opencode/opencode.json .config/opencode/opencode.json
+link config/opencode/tui.json .config/opencode/tui.json
+# OpenCode 2 reads its theme from cli.json; tui.json is for version 1
+link config/opencode/cli.json .config/opencode/cli.json
+# Claude Code: generic rules and settings (each dotfiles layer adds its own rules)
+link config/claude/settings.json .claude/settings.json
+link config/claude/rules/general.md .claude/rules/general.md
+link config/claude/themes/tokyonight.json .claude/themes/tokyonight.json
+
+if [[ "$(uname -s)" == Darwin ]]; then
+  mkdir -p "$HOME/.config/brewfiles"
+  link config/aerospace .config/aerospace
+  link config/karabiner.edn .config/karabiner.edn
+  # Ghostty reads this macOS-only path after ~/.config/ghostty: settings that
+  # differ on macOS (font-size counts 72 points per inch there, 96 on Linux)
+  link config/ghostty/mac "$AS/com.mitchellh.ghostty/config"
+  # These apps read macOS's Application Support, not ~/.config
+  link config/vscode/settings.json "$AS/Code/User/settings.json"
+  link config/vscode/keybindings.json "$AS/Code/User/keybindings.json"
+  link config/vscode/snippets "$AS/Code/User/snippets"
+  link config/lazygit/config.yml "$AS/lazygit/config.yml"
+  link config/lazydocker/config.yml "$AS/jesseduffield/lazydocker/config.yml"
+  exit 0
+fi
+
+# --- Linux (Omarchy)
+mkdir -p "$HOME/.config/archfiles"
+link config/vscode/settings.json .config/Code/User/settings.json
+link config/vscode/keybindings.json .config/Code/User/keybindings.json
+link config/vscode/snippets .config/Code/User/snippets
+link config/lazygit/config.yml .config/lazygit/config.yml
+link config/lazydocker/config.yml .config/lazydocker/config.yml
+# Omarchy's per-user Hyprland overrides (monitors.lua stays per machine)
+for f in input bindings looknfeel autostart; do
+  link "config/hypr/$f.lua" ".config/hypr/$f.lua"
+done
+for hook in "$DOTFILES"/config/omarchy/hooks/post-update.d/*; do
+  link "config/omarchy/hooks/post-update.d/${hook##*/}" ".config/omarchy/hooks/post-update.d/${hook##*/}"
+done

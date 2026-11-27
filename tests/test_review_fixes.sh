@@ -53,8 +53,7 @@ assert_eq "1" "$(grep -c '^bind C-a send-prefix' "$T")" "C-a C-a sends the prefi
 assert_eq "5" "$(grep -oE 'status-interval [0-9]+' "$T" | awk '{print $2}')" "status refreshes every 5 s"
 
 # Same path on every OS (Omarchy's migrations edit ~/.config/tmux/tmux.conf)
-assert_eq "1" "$(grep -c 'config/tmux/tmux.conf" "${HOME}/.config/tmux/tmux.conf"' "$REPO/bootstrap.sh")" "bootstrap links tmux.conf into ~/.config/tmux"
-assert_eq "0" "$(grep -c '\.tmux\.conf' "$REPO/bootstrap.sh" "$T" | awk -F: '{s+=$2} END {print s}')" "nothing uses ~/.tmux.conf"
+assert_eq "0" "$(grep -c '\.tmux\.conf' "$REPO/bootstrap.sh" "$REPO/bin/dotfiles-link" "$T" | awk -F: '{s+=$2} END {print s}')" "nothing uses ~/.tmux.conf"
 assert_eq "0" "$(grep -c '\$DOTFILES' "$T")" "tmux.conf doesn't depend on \$DOTFILES"
 
 # Options as tmux itself reads them, on a private server

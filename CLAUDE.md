@@ -48,9 +48,11 @@ extensions (one list for both systems).
 
 ## App configs
 
-`bootstrap.sh` links configs from `config/` into place on a new Mac. Some apps
-replace a symlinked file or folder when they save: after linking a new one,
-make the app write a setting and check the link survived. Alfred breaks with
+`bootstrap.sh` sets up a new Mac or Omarchy machine. Configs from `config/` are
+linked by `bin/dotfiles-link` (both OSes, re-runnable, backs up what's in the
+way): add every new link there, not by hand. Some apps replace a symlinked
+file or folder when they save: after linking a new one, make the app write a
+setting and check the link survived. Alfred breaks with
 links, so its preferences folder lives in `config/alfred` as Alfred's sync
 folder; own workflows are plain folders there, and their secrets are workflow
 user-configuration values (in the git-ignored `prefs.plist`). Claude Code writes
