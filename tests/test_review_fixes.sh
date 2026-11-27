@@ -61,6 +61,8 @@ assert_eq "0" "$(grep -c '\$DOTFILES' "$T")" "tmux.conf doesn't depend on \$DOTF
 # Options as tmux itself reads them, on a private server
 if command -v tmux >/dev/null; then
   S="dotfiles-test-$$"
+  # tmux.conf loads its theme from ~/dotfiles, where bootstrap.sh clones the repo
+  [[ -e $HOME/dotfiles ]] || ln -s "$REPO" "$HOME/dotfiles"
   tmux -L "$S" -f "$T" new-session -d -s t 2>/dev/null
   opt() { tmux -L "$S" show-options -gv "$1" 2>/dev/null; }
   assert_eq "on" "$(opt extended-keys)" "tmux passes modified keys through"
@@ -77,8 +79,22 @@ if command -v tmux >/dev/null; then
     assert_eq "1" "$(tmux -L "$S" list-keys -T root "$k" 2>/dev/null | grep -c .)" "$k works without the prefix"
   done
   assert_eq "1" "$(tmux -L "$S" list-keys -T prefix r 2>/dev/null | grep -c '\.config/tmux/tmux\.conf')" "prefix r reloads ~/.config/tmux/tmux.conf"
+  # Theme: TokyoNight Night (the palette nvim uses), 24-hour clock
+  assert_eq "bg=#292e42,fg=#c0caf5" "$(opt status-style)" "status bar in TokyoNight"
+  assert_eq "1" "$(opt window-status-current-format | grep -c '#16161e')" "current window highlighted in TokyoNight"
+  assert_eq "1" "$(opt status-right | grep -c '%H:%M')" "clock shows 24-hour time"
+  assert_eq "0" "$(opt status-right | grep -c '%I\|%p')" "no 12-hour clock"
+  assert_eq "24" "$(tmux -L "$S" show-window-options -gv clock-mode-style 2>/dev/null)" "clock mode is 24-hour"
+  [[ $(uname) == Darwin ]] || assert_eq "0" "$(opt status-right | grep -c osascript)" "no Apple Music widget outside macOS"
+  # The macOS part reuses theme.conf's variables: load it here as macOS would
+  tmux -L "$S" source-file "$REPO/config/tmux/themes/theme-macos.conf" 2>/dev/null
+  assert_eq "1" "$(opt status-right | grep -c 'osascript -l JavaScript ~/dotfiles/applescripts/tunes.js')" "macOS shows Apple Music"
+  assert_eq "1" "$(opt status-right | grep -cF '#[bg=#7aa2f7]#[fg=#16161e]')" "macOS music block keeps its colours"
   tmux -L "$S" kill-server 2>/dev/null
 fi
+TH="$REPO/config/tmux/themes/theme.conf"
+assert_eq "0" "$(grep -ciE '#0b2942|#01111d|#ffffff' "$TH")" "no Night Owl colours left"
+assert_eq "0" "$(grep -c '\$DOTFILES\|\$thm_' "$TH")" "theme uses no unset variables"
 
 # --- leftovers from removed tools
 for gone in proxyon fbmovie karabinerLoad diff-so-fancy gpurge keychain-environment-variable; do
