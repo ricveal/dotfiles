@@ -16,6 +16,8 @@ pacman "android-tools"
 pacman "blender"
 # Fast, Private & Safe Web Browser
 pacman "firefox"
+# Interface for userspace programs to export a filesystem to the Linux kernel (FUSE 2, needed by AppImages)
+pacman "fuse2"
 # Fast, native, feature-rich terminal emulator pushing modern features
 pacman "ghostty"
 # GNU Image Manipulation Program
