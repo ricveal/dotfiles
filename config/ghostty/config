@@ -43,14 +43,16 @@ cursor-invert-fg-bg = true
 # ==========================
 # Font Settings
 # ==========================
-# Primary font with fallback for Linux
-font-family = "Monaspace Neon Regular, CaskaydiaMono Nerd Font"
+# Primary font. Each font-family line adds a fallback; a comma-separated list
+# would be read as one (nonexistent) family name
+font-family = "Monaspace Neon"
+# Fallback: Nerd Font icons
+font-family = "CaskaydiaMono Nerd Font"
 
-# Italic font variant
-font-family-italic = "Monaspace Radon Var Regular Italic"
-
-# Bold Italic font variant
-font-family-bold-italic = "Monaspace Radon Var Bold Italic"
+# Italic and bold italic in Monaspace Radon (the static fonts: Homebrew's
+# font-monaspace and Arch's otf-monaspace both ship them)
+font-family-italic = "Monaspace Radon"
+font-family-bold-italic = "Monaspace Radon"
 
 # Font size
 font-size = 12
@@ -125,6 +127,5 @@ keybind = control+insert=copy_to_clipboard
 # ==========================
 # Additional configs
 # ==========================
-config-file = ?~/dotfiles/config/ghostty/mac
 # Fix general slowness on hyprland (https://github.com/ghostty-org/ghostty/discussions/3224)
 async-backend = epoll

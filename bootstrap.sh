@@ -102,6 +102,12 @@ ln -s "${HOME}/dotfiles/config/aerospace" "${HOME}/.config/aerospace"
 ln -s "${HOME}/dotfiles/config/karabiner.edn" "${HOME}/.config/karabiner.edn"
 ln -s "${HOME}/dotfiles/config/ssh/config" "${HOME}/.ssh/config"
 
+# Ghostty reads this macOS-only path after ~/.config/ghostty: settings that differ
+# on macOS (font-size counts 72 points per inch there, 96 on Linux)
+GHOSTTY_MACOS="${HOME}/Library/Application Support/com.mitchellh.ghostty"
+mkdir -p "${GHOSTTY_MACOS}"
+ln -s "${HOME}/dotfiles/config/ghostty/mac" "${GHOSTTY_MACOS}/config"
+
 # App configs inside folders the apps create on first launch
 VSCODE_USER="${HOME}/Library/Application Support/Code/User"
 mkdir -p "${VSCODE_USER}" "${HOME}/.config/opencode"

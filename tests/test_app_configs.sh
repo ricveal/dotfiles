@@ -22,4 +22,18 @@ assert_eq "1" "$(grep -c 'config/claude/rules/general.md' "$B")" "bootstrap link
 assert_eq "1" "$(grep -c 'config/claude/settings.json' "$B")" "bootstrap links claude settings"
 assert_eq "0" "$(grep -ciE 'consultant|employ|a client|the client' "$C/rules/general.md")" "general rules carry no work context"
 
+# Ghostty: fallbacks are separate font-family lines (a comma list is one name),
+# and nothing macOS-only is loaded on every OS through config-file
+GH="$REPO/config/ghostty/config"
+assert_eq "0" "$(grep -E '^font-family' "$GH" | grep -c ',')" "ghostty font families are not comma lists"
+assert_eq "0" "$(grep -c '^config-file = .*ghostty/mac' "$GH")" "ghostty mac file isn't loaded on every OS"
+assert_eq "1" "$(grep -c 'config/ghostty/mac" "${GHOSTTY_MACOS}/config"' "$B")" "bootstrap links the ghostty mac file where only macOS reads it"
+if command -v ghostty >/dev/null && fc-list | grep -q 'Monaspace Neon'; then
+  GT=$(mktemp -d); mkdir -p "$GT/ghostty"; cp "$GH" "$GT/ghostty/config"
+  face() { XDG_CONFIG_HOME=$GT ghostty +show-face --string=a --style="$1" 2>&1 | head -1; }
+  assert_eq "1" "$(face regular | grep -c 'Monaspace Neon')" "ghostty renders text in Monaspace Neon"
+  assert_eq "1" "$(face italic | grep -c 'Monaspace Radon')" "ghostty renders italics in Monaspace Radon"
+  rm -rf "$GT"
+fi
+
 finish

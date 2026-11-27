@@ -1,1 +1,5 @@
+# macOS only: linked by bootstrap.sh into ~/Library/Application Support/com.mitchellh.ghostty/config,
+# which Ghostty loads after ~/.config/ghostty/config.
+
+# Same on-screen size as 12 on Linux: macOS counts 72 points per inch, Linux 96
 font-size = 16
