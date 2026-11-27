@@ -1,9 +1,6 @@
 # MAC
-alias cat=/opt/homebrew/bin/bat
-alias ls=/opt/homebrew/bin/lsd
 
 alias python="python3"
-alias lt='ls --tree'
 alias zshrc='$EDITOR ~/.zshrc'
 alias reload='source ~/.zshrc'
 alias update="brew-up"

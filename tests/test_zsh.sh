@@ -71,5 +71,50 @@ for p in zsh-autosuggestions zsh-fast-syntax-highlighting zsh-history-substring-
   assert_eq "1" "$(grep -c "^brew \"$p\"" "$B")" "Brewfile installs $p"
 done
 
+# --- Task 4: aliases and functions from omarchy-zsh, in the files bash shares
+# sh_src <shell> <cmd> — <cmd> after sourcing the shared functions and aliases
+sh_src() { env -i HOME="$HOME" PATH="$HOME/shims:/usr/bin:/bin" DOTFILES="$REPO" $1 -c "source $REPO/config/bash/functions; source $REPO/config/bash/aliases; $2" 2>&1; }
+for SH in bash 'zsh -f'; do
+  mk_home
+  al() { sh_src "$SH" "alias $1" | sed -E "s/^(alias )?$1=//; s/^'(.*)'$/\\1/"; }
+  assert_eq "opencode" "$(al c)" "c is opencode [$SH]"
+  assert_eq "1" "$(al cx | grep -c 'claude --permission-mode bypassPermissions')" "cx is claude without permission prompts [$SH]"
+  assert_eq "tdl c|tdl cx|tdl c cx" "$(al ic)|$(al ix)|$(al icx)" "ic, ix and icx are tmux AI layouts [$SH]"
+  assert_eq "docker|git|git commit -m|git commit -a -m|git commit -a --amend" "$(al d)|$(al g)|$(al gcm)|$(al gcam)|$(al gcad)" "d, g, gcm, gcam, gcad [$SH]"
+  assert_eq "1" "$(al t | grep -c 'tmux attach || tmux new')" "t attaches to tmux or starts it [$SH]"
+  assert_eq "cd ..|cd ../..|cd ../../.." "$(al ..)|$(al ...)|$(al ....)" ".., ... and .... [$SH]"
+  assert_eq "1:1" "$(al ff | grep -c fzf):$(al eff | grep -c ff)" "ff and eff use fzf [$SH]"
+  assert_eq "1" "$(al decompress | grep -c 'tar -xzf')" "decompress [$SH]"
+  assert_eq "git add .|git diff" "$(al ga)|$(al gd)" "ga and gd stay git add and git diff [$SH]"
+  for a in cy r; do assert_eq "" "$(sh_src "$SH" "alias $a 2>/dev/null")" "no $a alias [$SH]"; done
+  for f in n sff compress fip dip lip tdl tds tdlm tsl gwa gwd; do
+    assert_eq "y" "$(sh_src "$SH" "typeset -f $f >/dev/null && echo y")" "function $f [$SH]"
+  done
+  read -r sh_bin sh_flags <<< "$SH"
+  assert_eq "" "$(env -i HOME="$HOME" PATH="$HOME/empty" DOTFILES="$REPO" "$(command -v "$sh_bin")" $sh_flags -c "source $REPO/config/bash/functions; source $REPO/config/bash/aliases; alias ls 2>/dev/null" 2>&1)" "ls works without eza [$SH]"
+  shim eza 'exit 0'; shim bat 'exit 0'
+  assert_eq "eza -lh --group-directories-first --icons=auto" "$(al ls)" "ls with eza [$SH]"
+  assert_eq "eza --tree --level=2 --long --icons --git" "$(al lt)" "lt is a tree with eza [$SH]"
+  assert_eq "bat" "$(al cat)" "cat is bat [$SH]"
+  # gwd asks before removing a worktree: answering no removes nothing
+  shim confirm 'exit 1'; shim git 'echo "git $*" >> "$HOME/git.log"'
+  mkdir -p "$HOME/proj--feat" && (cd "$HOME/proj--feat" && sh_src "$SH" "PATH=\$HOME/shims:\$PATH; gwd" >/dev/null </dev/null)
+  assert_eq "absent" "$([ -e "$HOME/git.log" ] && echo present || echo absent)" "gwd asks with confirm [$SH]"
+done
+assert_eq "0" "$(grep -v '^ *#' "$REPO/config/bash/functions" | grep -c 'find.*-printf')" "sff avoids find -printf (BSD find on macOS)"
+mk_home; mkdir -p "$HOME/d" && cd "$HOME/d" && echo a > old && sleep 1 && echo b > new
+shim ff 'head -1'; shim scp 'echo "scp $*" > "$HOME/scp.log"'
+sh_src bash "PATH=\$HOME/shims:\$PATH; unalias ff 2>/dev/null; cd $HOME/d; sff host:/tmp/" >/dev/null
+assert_eq "scp ./new host:/tmp/" "$(cat "$HOME/scp.log" 2>/dev/null)" "sff offers the newest file first"
+cd "$REPO" || exit 1
+M="$REPO/config/bash/macos"
+assert_eq "0" "$(grep -cE "lsd|^alias (cat|ls|lt)=" "$M/aliases")" "macOS aliases leave ls, lt and cat to the shared ones"
+assert_eq "0" "$(grep -cE 'zsh-update-theme|omz_update' "$M/functions")" "no oh-my-zsh helpers"
+assert_eq "1:0" "$(grep -c '^brew "eza"' "$REPO/Brewfile"):$(grep -c '^brew "lsd"' "$REPO/Brewfile")" "Brewfile has eza, not lsd"
+mk_home
+[[ $OSTYPE == linux* ]] && assert_eq "y:y" "$(zi 'typeset -f open >/dev/null && echo y'):$(zi 'typeset -f format-drive >/dev/null && echo y')" "open and format-drive on Linux"
+assert_eq "1" "$(zi 'alias cd' | grep -c zd)" "zsh cd goes through zoxide"
+assert_eq "" "$(sh_src bash 'alias cd 2>/dev/null')" "bash keeps the plain cd"
+
 PATH=$ORIG_PATH
 finish

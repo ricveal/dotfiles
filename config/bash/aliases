@@ -1,11 +1,56 @@
 # Modern Unix Commands
 # https://github.com/ibraheemdev/modern-unix
+if command -v eza &> /dev/null; then
+  alias ls='eza -lh --group-directories-first --icons=auto'
+  alias lsa='ls -a'
+  alias lt='eza --tree --level=2 --long --icons --git'
+  alias lta='lt -a'
+fi
+command -v bat &> /dev/null && alias cat='bat'
 alias l='ls -l'
 alias la='ls -a'
 alias lla='ls -la'
 
+# Fuzzy find (https://junegunn.github.io/fzf/)
+alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
+alias eff='$EDITOR "$(ff)"'
+
+# cd through zoxide in zsh, where zshrc initialises it
+if [ -n "${ZSH_VERSION:-}" ] && command -v zoxide &> /dev/null; then
+  alias cd="zd"
+  zd() {
+    if (( $# == 0 )); then
+      builtin cd ~ || return
+    elif [[ -d $1 ]]; then
+      builtin cd "$1" || return
+    else
+      if ! z "$@"; then
+        echo "Error: Directory not found"
+        return 1
+      fi
+
+      printf "\U000F17A9 "
+      pwd
+    fi
+  }
+fi
+
+# Directories
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
 # GENERAL
-alias c="code ."
+alias c='opencode'
+# Claude Code without permission prompts (ix and icx run it)
+alias cx='printf "\033[2J\033[3J\033[H" && claude --permission-mode bypassPermissions'
+alias d='docker'
+alias t='tmux attach || tmux new -s Work'
+# tmux layouts with AI panes (tdl in functions)
+alias ic='tdl c'
+alias ix='tdl cx'
+alias icx='tdl c cx'
+alias decompress="tar -xzf"
 alias hosts='sudo nvim /etc/hosts'
 alias hs='history | grep'
 alias www='python -m http.server'
@@ -26,6 +71,10 @@ alias tat='tmux attach -t'
 alias tns='tmux new-session -s'
 
 # GIT
+alias g='git'
+alias gcm='git commit -m'
+alias gcam='git commit -a -m'
+alias gcad='git commit -a --amend'
 function gc { git commit -m "$@"; }
 alias gs="git status";
 alias gp="git pull";

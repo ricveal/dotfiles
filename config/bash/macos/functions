@@ -14,8 +14,3 @@ function update-spotify() {
 cpkeyboard() { cp -R -- "$1" "$HOME/Library/Keyboard Layouts/"; }
 
 # oh-my-zsh and the spaceship theme (cloned into $ZSH_CUSTOM by bootstrap.sh)
-zsh-update-theme() {
-  git -C "$ZSH_CUSTOM/themes/$ZSH_THEME" fetch -p
-  git -C "$ZSH_CUSTOM/themes/$ZSH_THEME" pull
-}
-omz_update() { omz update && zsh-update-theme; }

@@ -29,6 +29,8 @@ brew "docker-compose"
 brew "docker-credential-helper"
 # Perl lib for reading and writing EXIF metadata
 brew "exiftool"
+# Modern, maintained replacement for ls
+brew "eza"
 # Simple, fast and user-friendly alternative to find
 brew "fd"
 # Play, record, convert, and stream select audio and video codecs
@@ -49,8 +51,6 @@ brew "httpie"
 brew "imagemagick"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
-# Clone of ls with colorful output, file type icons, and more
-brew "lsd"
 # Mac App Store command-line interface
 brew "mas"
 # Polyglot runtime manager (asdf rust clone)
