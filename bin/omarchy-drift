@@ -60,7 +60,40 @@ snapshot() {
 
 has_baseline() { "${G[@]}" rev-parse -q --verify HEAD >/dev/null; }
 
-snapshot
-if ! has_baseline; then
-  echo "No baseline yet. Review the full differences with 'omarchy-drift --all', then run 'omarchy-drift --reviewed'."
-fi
+# What the staged snapshot is compared with: the last review, or nothing yet
+base() {
+  if has_baseline; then echo HEAD; else "${G[@]}" hash-object -t tree /dev/null; fi
+}
+
+# pending_files — paths Omarchy changed since the last review
+pending_files() { "${G[@]}" diff --cached --name-only "$(base)"; }
+
+# Interactive runs get the user's git pager (delta); pipes and tests plain text
+[[ -t 1 ]] && PAGER_OPT=() || PAGER_OPT=(--no-pager)
+
+# mark_reviewed — record the current defaults as reviewed
+mark_reviewed() {
+  local version
+  version=$(pacman -Q omarchy 2>/dev/null) || version=unknown
+  snapshot
+  "${G[@]}" commit -q --allow-empty -m "Reviewed Omarchy $version"
+  echo "Marked as reviewed."
+}
+
+show_pending() {
+  snapshot
+  if ! has_baseline; then
+    echo "No baseline yet. Review the full differences with 'omarchy-drift --all', then run 'omarchy-drift --reviewed'."
+    return
+  fi
+  if [[ -z $(pending_files) ]]; then
+    echo "Nothing new since $("${G[@]}" log -1 --format=%cs)"
+    return
+  fi
+  "${G[@]}" "${PAGER_OPT[@]}" diff --cached HEAD
+}
+
+case ${1:-} in
+  "") show_pending ;;
+  --reviewed) mark_reviewed ;;
+esac

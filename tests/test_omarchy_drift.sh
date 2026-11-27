@@ -44,5 +44,27 @@ echo "$HOME/omarchy/nvim" >> "$HOME/watch"; echo "$HOME/omarchy/nvim .. x" >> "$
 assert_ok "incomplete or unsafe watch lines leave the state alone" test -d "$(STATE_REPO)/.git"
 assert_eq "omarchy-drift" "$(ls "$HOME/state")" "nothing is written outside the state folder"
 
+# --- pending changes and --reviewed
+setup; "$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
+out=$("$REPO/bin/omarchy-drift" 2>&1)
+assert_eq "1" "$(echo "$out" | grep -c '^Nothing new since ')" "nothing new right after review"
+
+echo "font-size = 10" > "$HOME/omarchy/config/ghostty/config"
+out=$("$REPO/bin/omarchy-drift" 2>&1)
+assert_eq "1" "$(echo "$out" | grep -c '^+font-size = 10')" "shows a changed default"
+
+setup; "$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
+rm "$HOME/omarchy/nvim/init.lua"
+out=$("$REPO/bin/omarchy-drift" 2>&1)
+assert_eq "1" "$(echo "$out" | grep -c 'deleted file')" "removed default shows as deleted"
+
+setup; printf '[commit]\n  gpgsign = true\n[user]\n  useConfigOnly = true\n' > "$HOME/.gitconfig"
+"$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
+assert_eq "1" "$(git -C "$(STATE_REPO)" rev-list --count HEAD 2>/dev/null)" "reviewed commits despite signing config"
+
+setup; shim pacman 'echo "omarchy 4.5.0-3"'
+"$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
+assert_eq "Reviewed Omarchy omarchy 4.5.0-3" "$(git -C "$(STATE_REPO)" log -1 --format=%s 2>/dev/null)" "review commit names the version"
+
 PATH=$ORIG_PATH
 finish
