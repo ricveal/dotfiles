@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+#
+# Show what Omarchy changed in the configs this repo owns since the last review.
+# Those configs are symlinked from the repo, so Omarchy's package updates and
+# some of its migrations never reach them on their own.
+#
+#   omarchy-drift             changes in Omarchy's defaults since the last review
+#   omarchy-drift --reviewed  mark the current state as reviewed
+#
+# Watched tools: config/omarchy-drift/watch. State: a private git repo in
+# ~/.local/state/omarchy-drift holding Omarchy's defaults as last reviewed.
+
+OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+WATCH=${OMARCHY_DRIFT_WATCH:-$(dirname "$0")/../config/omarchy-drift/watch}
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-drift
+# Independent of the user's git config (commit signing, useConfigOnly)
+G=(git -c user.name=omarchy-drift -c user.email=omarchy-drift@localhost -c commit.gpgsign=false -C "$STATE")
+
+if [[ ! -d $OMARCHY_PATH/migrations ]]; then
+  echo "omarchy-drift: Omarchy not found, nothing to do."
+  exit 0
+fi
+
+# read_watch — one "src<TAB>target<TAB>repo" line per watched tool
+read_watch() {
+  local src target repo
+  while read -r src target repo _; do
+    [[ -z $src || $src == \#* ]] && continue
+    # The stored copy is replaced with rm -rf: skip lines whose name could
+    # point at the state folder itself or outside it
+    local name
+    name=$(store_name "$src" "$target" "$repo")
+    if [[ -z $repo || $name == - || $name == . || $name == /* || /$name/ == */../* ]]; then
+      echo "omarchy-drift: skipping watch line: $src $target $repo" >&2
+      continue
+    fi
+    printf '%s\t%s\t%s\n' "$src" "$target" "$repo"
+  done < "$WATCH"
+}
+
+# store_name <src> <target> <repo> — where the default is kept in the state repo
+store_name() {
+  if [[ $2 != - ]]; then echo "$2"; else basename "$3"; fi
+}
+
+# snapshot — replace each stored copy with Omarchy's current default and stage it
+snapshot() {
+  local src target repo name
+  [[ -d $STATE/.git ]] || { mkdir -p "$STATE" && "${G[@]}" init -q; }
+  while IFS=$'\t' read -r src target repo; do
+    [[ $src == - ]] && continue
+    name=$(store_name "$src" "$target" "$repo")
+    rm -rf "${STATE:?}/$name"
+    [[ -e $src ]] || continue
+    mkdir -p "$(dirname "$STATE/$name")"
+    cp -r "$src" "$STATE/$name"
+  done < <(read_watch)
+  "${G[@]}" add -A
+}
+
+has_baseline() { "${G[@]}" rev-parse -q --verify HEAD >/dev/null; }
+
+snapshot
+if ! has_baseline; then
+  echo "No baseline yet. Review the full differences with 'omarchy-drift --all', then run 'omarchy-drift --reviewed'."
+fi
