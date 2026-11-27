@@ -10,7 +10,6 @@
 set -euo pipefail
 
 DOTFILES="${HOME}/dotfiles"
-ZSH_CUSTOM="${HOME}/.oh-my-zsh/custom"
 
 step() { printf '\n==> %s\n' "$1"; }
 pause() { printf '%s Press <ENTER> to continue.' "$1"; read -r _ </dev/tty; }
@@ -64,19 +63,7 @@ brew bundle --file "${DOTFILES}/Brewfile" || echo "Some Brewfile entries failed:
 # 4. Shell                                                                    #
 ###############################################################################
 
-step "Installing oh-my-zsh, plugins and theme"
-RUNZSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-
-# Plugins listed in config/bash/macos/rc that oh-my-zsh doesn't ship
-git clone https://github.com/zdharma-continuum/fast-syntax-highlighting.git "${ZSH_CUSTOM}/plugins/fast-syntax-highlighting"
-git clone https://github.com/zsh-users/zsh-autosuggestions.git "${ZSH_CUSTOM}/plugins/zsh-autosuggestions"
-git clone https://github.com/zsh-users/zsh-completions.git "${ZSH_CUSTOM}/plugins/zsh-completions"
-git clone https://github.com/unixorn/git-extra-commands.git "${ZSH_CUSTOM}/plugins/git-extra-commands"
-git clone https://github.com/zsh-users/zsh-history-substring-search "${ZSH_CUSTOM}/plugins/zsh-history-substring-search"
-
-git clone --depth=1 https://github.com/spaceship-prompt/spaceship-prompt.git "${ZSH_CUSTOM}/themes/spaceship"
-ln -s "${ZSH_CUSTOM}/themes/spaceship/spaceship.zsh-theme" "${ZSH_CUSTOM}/themes/spaceship.zsh-theme"
-
+# zsh plugins and starship come from the Brewfile; config/zsh/zshrc loads them
 touch "${HOME}/.hushlogin"
 
 ###############################################################################
@@ -87,7 +74,8 @@ step "Linking config files"
 # Extension points for extra config layers
 mkdir -p "${HOME}/.config/zsh/conf.d" "${HOME}/.config/brewfiles" "${HOME}/.ssh/config.d"
 rm -f "${HOME}/.zshrc"
-ln -s "${HOME}/dotfiles/config/bash/macos/rc" "${HOME}/.zshrc"
+ln -s "${HOME}/dotfiles/config/zsh/zshrc" "${HOME}/.zshrc"
+ln -s "${HOME}/dotfiles/config/starship.toml" "${HOME}/.config/starship.toml"
 ln -s "${HOME}/dotfiles/config/git/.gitconfig" "${HOME}/.gitconfig"
 ln -s "${HOME}/dotfiles/scripts" "${HOME}/scripts"
 ln -s "${HOME}/dotfiles/config/.curlrc" "${HOME}/.curlrc"

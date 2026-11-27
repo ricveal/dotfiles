@@ -59,4 +59,13 @@ assert_eq "custom:tokyonight" "$(jq -r .theme "$CS")" "claude uses the TokyoNigh
 assert_eq "dark" "$(jq -r .base "$C/themes/tokyonight.json" 2>/dev/null)" "TokyoNight theme is versioned"
 assert_eq "1" "$(grep -c 'config/claude/themes/tokyonight.json' "$B")" "bootstrap links the TokyoNight theme"
 
+# zsh and starship: the same files on every machine, no oh-my-zsh or spaceship
+assert_eq "1" "$(grep -c 'config/zsh/zshrc" "${HOME}/.zshrc"' "$B")" "bootstrap links zshrc"
+assert_eq "1" "$(grep -c 'config/starship.toml" "${HOME}/.config/starship.toml"' "$B")" "bootstrap links the starship config"
+assert_eq "0" "$(grep -ciE 'oh-my-zsh|ZSH_CUSTOM|spaceship|git-extra-commands' "$B")" "bootstrap installs no oh-my-zsh or spaceship"
+assert_eq "absent" "$([ -e "$REPO/config/bash/macos/rc" ] && echo present || echo absent)" "macOS rc retired"
+assert_eq "0" "$(grep -c 'oh-my-zsh' "$REPO/CLAUDE.md")" "CLAUDE.md doesn't mention oh-my-zsh"
+assert_eq "1" "$(grep -cE '^/usr/share/omarchy-zsh/shell +- +config/zsh/zshrc$' "$REPO/config/omarchy-drift/watch")" "omarchy-drift compares omarchy-zsh with zshrc"
+assert_eq "1" "$(grep -c '^brew "starship"' "$REPO/Brewfile")" "Brewfile installs starship"
+
 finish

@@ -8,4 +8,4 @@
 /usr/share/omarchy/config/git/config         git/config       config/git/.gitconfig
 /usr/share/omarchy/config/opencode           opencode         config/opencode
 -                                            mise             config/mise/config.toml
-/usr/share/omarchy-zsh/shell                 -                config/bash
+/usr/share/omarchy-zsh/shell                 -                config/zsh/zshrc

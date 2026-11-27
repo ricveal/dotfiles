@@ -4,7 +4,9 @@
 # The repo, found from this file's real path (~/.zshrc is a link to it)
 export DOTFILES=${${(%):-%x}:A:h:h:h}
 
-export LANG=es_ES.UTF-8
+# Spanish, when the system has the locale (on Arch: es_ES.UTF-8 in
+# /etc/locale.gen and locale-gen); otherwise the system's
+[[ $(locale -a 2>/dev/null) == *es_ES.[Uu][Tt][Ff]* ]] && export LANG=es_ES.UTF-8
 export EDITOR="nvim"
 
 # Once each: the rc is sourced again by nested shells, tmux and `source ~/.zshrc`
@@ -104,6 +106,8 @@ source "$DOTFILES/config/bash/secrets.sh"
 (( $+commands[fzf] )) && source <(fzf --zsh)
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 
-# Syntax highlighting last, so it sees every widget defined above
+# Syntax highlighting last, so it sees every widget defined above;
+# zsh-syntax-highlighting (which Omarchy ships) if fast-syntax-highlighting is missing
 zsh_plugin fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \
-  zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+  zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh ||
+  zsh_plugin zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

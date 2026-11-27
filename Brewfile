@@ -67,6 +67,8 @@ brew "rust"
 brew "sops"
 # CLI utility for manipulating SQLite databases
 brew "sqlite-utils"
+# Cross-shell prompt for astronauts
+brew "starship"
 # Official tldr client written in Rust
 brew "tlrc"
 # Terminal multiplexer

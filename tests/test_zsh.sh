@@ -31,7 +31,10 @@ assert_eq "1" "$(env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -f -i -c "OSTYPE=dar
 assert_eq "1" "$(zi 'source $ZDOTDIR/.zshrc; echo $PATH' | tail -1 | tr : '\n' | grep -cx "$REPO/bin")" "PATH entries stay unique"
 mkdir -p "$HOME/.config/zsh/conf.d"; echo 'export LAYER_Z=1' > "$HOME/.config/zsh/conf.d/z.sh"
 assert_eq "1" "$(zi 'echo $LAYER_Z')" "zshrc loads layers"
-assert_eq "es_ES.UTF-8 nvim" "$(zi 'echo $LANG $EDITOR')" "language and editor"
+shim locale 'echo C; echo es_ES.utf8'
+assert_eq "es_ES.UTF-8 nvim" "$(zi 'echo $LANG $EDITOR')" "Spanish locale and nvim"
+shim locale 'echo C; echo en_US.utf8'
+assert_eq "C.UTF-8" "$(ZI_ENV="LANG=C.UTF-8" zi 'echo $LANG')" "LANG left alone when es_ES isn't generated"
 
 # --- Task 2: history, options, keys, completion
 mk_home
@@ -66,6 +69,10 @@ rm -rf "$HOME/plugins"; mkdir -p "$HOME/plugins"
 fake_plugin zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh brew-highlighting   # Homebrew
 ZI_ENV="ZSH_PLUGIN_PATH=$HOME/plugins" zi 'echo ok' >/dev/null
 assert_eq "1" "$(grep -c brew-highlighting "$HOME/plugins.log")" "Homebrew's fast-syntax-highlighting path"
+rm -rf "$HOME/plugins"; mkdir -p "$HOME/plugins"; : > "$HOME/plugins.log"
+fake_plugin zsh-syntax-highlighting/zsh-syntax-highlighting.zsh zsh-highlighting   # Omarchy ships it
+ZI_ENV="ZSH_PLUGIN_PATH=$HOME/plugins" zi 'echo ok' >/dev/null
+assert_eq "zsh-highlighting" "$(cat "$HOME/plugins.log")" "zsh-syntax-highlighting when fast-syntax-highlighting is missing"
 assert_eq "ok" "$(ZI_ENV="ZSH_PLUGIN_PATH=$HOME/none" zi 'echo ok')" "missing plugins print nothing"
 assert_eq "1" "$(ZI_ENV="ZSH_PLUGIN_PATH=$HOME/none" zi 'bindkey "^[[A"' | grep -c history-search-backward)" "Up searches by prefix without the plugin"
 B="$REPO/Brewfile"

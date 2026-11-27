@@ -1,7 +1,7 @@
 # dotfiles
 
-Public dotfiles for macOS (zsh + oh-my-zsh) and Linux (bash). Everything here
-is published on GitHub.
+Public dotfiles for macOS and Linux (Omarchy), with the same zsh on both.
+Everything here is published on GitHub.
 
 ## Layers
 
@@ -27,10 +27,11 @@ Extension points a layer can fill:
 
 ## Shell
 
-Files in `config/bash/` (except `macos/`) are sourced by both zsh on macOS and
-bash on Linux: keep them valid in both. macOS- or zsh-only code goes in
-`config/bash/macos/`. Multi-step or failure-prone commands become scripts in
-`bin/`, not aliases.
+`config/zsh/zshrc` is `~/.zshrc` on every machine; OS-specific zsh settings go
+in `config/zsh/macos.zsh` and `config/zsh/linux.zsh`. Files in `config/bash/`
+(except `macos/`) are shared by zsh and by bash (`config/bash/rc`): keep them
+valid in both. macOS-only aliases and functions go in `config/bash/macos/`.
+Multi-step or failure-prone commands become scripts in `bin/`, not aliases.
 
 ## Packages
 
