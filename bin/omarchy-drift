@@ -68,6 +68,43 @@ base() {
 # pending_files — paths Omarchy changed since the last review
 pending_files() { "${G[@]}" diff --cached --name-only "$(base)"; }
 
+last_migration() {
+  local last
+  last=$(cat "$STATE/last-migration" 2>/dev/null)
+  [[ $last =~ ^[0-9]+$ ]] && echo "$last" || echo 0
+}
+
+# migration_files — Omarchy's migrations, oldest first, one "<ts> <path>" per line
+migration_files() {
+  local f
+  for f in "$OMARCHY_PATH"/migrations/*.sh; do
+    [[ -f $f ]] || continue
+    f=$(basename "$f" .sh)
+    [[ $f =~ ^[0-9]+$ ]] && echo "$f $OMARCHY_PATH/migrations/$f.sh"
+  done | sort -n
+}
+
+# new_migrations — relevant migrations newer than the last review:
+# "<date>  <file>  |  <title>". Relevant: mentions .config/<watched tool>.
+new_migrations() {
+  local last tokens=() src target repo ts file title t
+  last=$(last_migration)
+  while IFS=$'\t' read -r src target repo; do
+    [[ $target == - ]] || tokens+=(".config/${target%%/*}")
+  done < <(read_watch)
+  ((${#tokens[@]})) || return 0
+  while read -r ts file; do
+    ((ts > last)) || continue
+    for t in "${tokens[@]}"; do
+      if grep -qF -- "$t" "$file"; then
+        title=$(grep -m1 '^echo ' "$file" | sed -E 's/^echo +//; s/^"(.*)"$/\1/')
+        printf '%s  %s  |  %s\n' "$(date -d "@$ts" +%F)" "$(basename "$file")" "$title"
+        break
+      fi
+    done
+  done < <(migration_files)
+}
+
 # Interactive runs get the user's git pager (delta); pipes and tests plain text
 [[ -t 1 ]] && PAGER_OPT=() || PAGER_OPT=(--no-pager)
 
@@ -76,21 +113,30 @@ mark_reviewed() {
   local version
   version=$(pacman -Q omarchy 2>/dev/null) || version=unknown
   snapshot
+  local newest
+  newest=$(migration_files | tail -1 | cut -d' ' -f1)
+  [[ -n $newest ]] && echo "$newest" > "$STATE/last-migration"
+  [[ -f $STATE/last-migration ]] || echo 0 > "$STATE/last-migration"
+  "${G[@]}" add -A
   "${G[@]}" commit -q --allow-empty -m "Reviewed Omarchy $version"
   echo "Marked as reviewed."
 }
 
 show_pending() {
+  local migrations
   snapshot
+  migrations=$(new_migrations)
   if ! has_baseline; then
     echo "No baseline yet. Review the full differences with 'omarchy-drift --all', then run 'omarchy-drift --reviewed'."
-    return
-  fi
-  if [[ -z $(pending_files) ]]; then
+  elif [[ -z $(pending_files) && -z $migrations ]]; then
     echo "Nothing new since $("${G[@]}" log -1 --format=%cs)"
     return
+  elif [[ -n $(pending_files) ]]; then
+    "${G[@]}" "${PAGER_OPT[@]}" diff --cached HEAD
   fi
-  "${G[@]}" "${PAGER_OPT[@]}" diff --cached HEAD
+  if [[ -n $migrations ]]; then
+    printf '\nNew migrations touching watched configs:\n%s\n' "$migrations"
+  fi
 }
 
 case ${1:-} in

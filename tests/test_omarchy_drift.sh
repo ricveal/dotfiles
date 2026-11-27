@@ -66,5 +66,25 @@ setup; shim pacman 'echo "omarchy 4.5.0-3"'
 "$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
 assert_eq "Reviewed Omarchy omarchy 4.5.0-3" "$(git -C "$(STATE_REPO)" log -1 --format=%s 2>/dev/null)" "review commit names the version"
 
+# --- new migrations
+setup
+mig 1780000000 "Tweak ghostty" 'f="$HOME/.config/ghostty/config"'
+mig 1780000100 "Tweak hyprland" 'f="$HOME/.config/hypr/hyprland.lua"'
+out=$("$REPO/bin/omarchy-drift" 2>&1)
+assert_eq "1" "$(echo "$out" | grep -c '1780000000.sh  |  Tweak ghostty')" "lists a migration touching a watched config"
+assert_eq "0" "$(echo "$out" | grep -c 'Tweak hyprland')" "skips migrations of unwatched configs"
+assert_eq "1" "$(echo "$out" | grep -c "^$(date -d @1780000000 +%F)  ")" "migration line starts with its date"
+
+"$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
+assert_eq "1780000100" "$(cat "$(STATE_REPO)/last-migration" 2>/dev/null)" "reviewed records the newest migration"
+mig 1780000200 "Tweak nvim" 'd="$HOME/.config/nvim"'
+out=$("$REPO/bin/omarchy-drift" 2>&1)
+assert_eq "0" "$(echo "$out" | grep -c 'Tweak ghostty')" "reviewed migrations are not listed again"
+assert_eq "1" "$(echo "$out" | grep -c 'Tweak nvim')" "new migration after review is listed"
+assert_eq "0" "$(echo "$out" | grep -c '^Nothing new')" "a new migration alone is something new"
+
+setup; "$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
+assert_eq "0" "$(cat "$(STATE_REPO)/last-migration" 2>/dev/null)" "no migrations keeps last-migration numeric"
+
 PATH=$ORIG_PATH
 finish
