@@ -1,7 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "share": "disabled",
-  "disabled_providers": [
-    "opencode"
-  ],
+  "disabled_providers": ["opencode"],
+  "autoupdate": false
 }

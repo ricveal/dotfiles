@@ -116,6 +116,8 @@ ln -s "${HOME}/dotfiles/config/vscode/keybindings.json" "${VSCODE_USER}/keybindi
 ln -s "${HOME}/dotfiles/config/vscode/snippets" "${VSCODE_USER}/snippets"
 ln -s "${HOME}/dotfiles/config/opencode/opencode.json" "${HOME}/.config/opencode/opencode.json"
 ln -s "${HOME}/dotfiles/config/opencode/tui.json" "${HOME}/.config/opencode/tui.json"
+# OpenCode 2 reads its theme from cli.json; tui.json is for version 1
+ln -s "${HOME}/dotfiles/config/opencode/cli.json" "${HOME}/.config/opencode/cli.json"
 
 # Claude Code: generic rules and settings (each dotfiles layer adds its own rules)
 mkdir -p "${HOME}/.claude/rules"

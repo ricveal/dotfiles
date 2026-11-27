@@ -36,4 +36,14 @@ if command -v ghostty >/dev/null && fc-list | grep -q 'Monaspace Neon'; then
   rm -rf "$GT"
 fi
 
+# opencode: valid JSON, the same settings and TokyoNight in v1 (tui.json) and v2 (cli.json)
+O="$REPO/config/opencode"
+assert_ok "opencode.json is valid JSON" jq -e . "$O/opencode.json"
+assert_eq "disabled" "$(jq -r .share "$O/opencode.json" 2>/dev/null)" "opencode sessions can't be shared"
+assert_eq "opencode" "$(jq -r '.disabled_providers[]' "$O/opencode.json" 2>/dev/null)" "opencode's own provider is hidden"
+assert_eq "false" "$(jq -r .autoupdate "$O/opencode.json" 2>/dev/null)" "opencode doesn't update itself"
+assert_eq "tokyonight" "$(jq -r .theme "$O/tui.json" 2>/dev/null)" "opencode 1 uses TokyoNight"
+assert_eq "tokyonight" "$(jq -r .theme.name "$O/cli.json" 2>/dev/null)" "opencode 2 uses TokyoNight"
+assert_eq "1" "$(grep -c 'config/opencode/cli.json' "$B")" "bootstrap links opencode cli"
+
 finish
