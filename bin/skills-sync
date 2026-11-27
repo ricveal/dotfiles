@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+#
+# Link the agent skills of the repos listed in config/skills/sources into
+# ~/.claude/skills, where Claude Code and opencode both read them.
+#
+#   skills-sync    clone or update every source, then link its skills
+#
+# A source is `owner/repo` (GitHub) or a git URL. Every folder in it holding a
+# SKILL.md becomes ~/.claude/skills/<folder>. Anything else already there (own
+# skills, Omarchy's, claude.ai's synced/) is left alone. Links to a source no
+# longer listed, or to a skill gone from its repo, are removed.
+
+DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
+SOURCES=${SKILLS_SYNC_SOURCES:-$DOTFILES/config/skills/sources}
+TARGET=${SKILLS_SYNC_TARGET:-$HOME/.claude/skills}
+STORE=${XDG_DATA_HOME:-$HOME/.local/share}/skills-sync
+
+failed=0
+
+# url <source> — the git URL for a sources line
+url() {
+  case $1 in
+    *:* | /*) echo "$1" ;;
+    *) echo "https://github.com/$1.git" ;;
+  esac
+}
+
+# clone_dir <source> — where it is cloned: <owner>/<repo>
+clone_dir() {
+  local path=${1%.git}
+  path=${path%/}
+  echo "$STORE/$(basename "$(dirname "$path")")/$(basename "$path")"
+}
+
+# fetch <source> — clone it, or bring an existing clone up to date
+fetch() {
+  local dir
+  dir=$(clone_dir "$1")
+  if [[ -d $dir/.git ]]; then
+    git -C "$dir" pull -q --ff-only
+  else
+    mkdir -p "$(dirname "$dir")" && git clone -q --depth 1 "$(url "$1")" "$dir"
+  fi
+}
+
+mkdir -p "$TARGET"
+wanted=()
+if [[ -f $SOURCES ]]; then
+  while read -r src _; do
+    [[ -z $src || $src == \#* ]] && continue
+    if ! fetch "$src" >/dev/null 2>&1; then
+      echo "skills-sync: could not clone or update $src" >&2
+      failed=1
+      # An existing clone still counts (offline): keep the skills it has
+      [[ -d $(clone_dir "$src")/.git ]] || continue
+    fi
+    wanted+=("$(clone_dir "$src")")
+  done < "$SOURCES"
+fi
+
+# Link each skill of each source
+for dir in "${wanted[@]}"; do
+  while IFS= read -r skill_md; do
+    skill=$(dirname "$skill_md")
+    name=$(basename "$skill")
+    link="$TARGET/$name"
+    if [[ -L $link && $(readlink "$link") == "$skill" ]]; then
+      continue
+    elif [[ -e $link || -L $link ]] && [[ $(readlink "$link" 2>/dev/null) != "$STORE"/* ]]; then
+      echo "skills-sync: $name already exists in $TARGET and isn't ours: left as is" >&2
+      continue
+    fi
+    ln -sfn "$skill" "$link"
+  done < <(find "$dir" -name SKILL.md -not -path '*/.git/*' | sort)
+done
+
+# Remove our links that point at an unlisted source or a skill that is gone
+for link in "$TARGET"/*; do
+  [[ -L $link ]] || continue
+  dest=$(readlink "$link")
+  [[ $dest == "$STORE"/* ]] || continue
+  keep=0
+  for dir in "${wanted[@]}"; do
+    [[ $dest == "$dir"/* && -f $dest/SKILL.md ]] && keep=1
+  done
+  ((keep)) || rm -f "$link"
+done
+
+exit "$failed"

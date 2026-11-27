@@ -1,0 +1,5 @@
+# Agent skills for every machine, linked into ~/.claude/skills by bin/skills-sync
+# (Claude Code and opencode both read that folder). One git repo per line:
+# owner/repo for GitHub, or a full git URL.
+#
+# cloudflare/skills
