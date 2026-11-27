@@ -2,6 +2,8 @@
 source "$(dirname "$0")/lib.sh"
 ORIG_PATH=$PATH
 Z="$REPO/config/zsh"
+# The real starship, before any test shim stands in for it
+STARSHIP_BIN=$(command -v starship)
 
 # zi <cmd> — run <cmd> in an interactive zsh that loads the repo's zshrc, in the
 # current (test) HOME and a clean environment; stdout and stderr together.
@@ -115,6 +117,33 @@ mk_home
 [[ $OSTYPE == linux* ]] && assert_eq "y:y" "$(zi 'typeset -f open >/dev/null && echo y'):$(zi 'typeset -f format-drive >/dev/null && echo y')" "open and format-drive on Linux"
 assert_eq "1" "$(zi 'alias cd' | grep -c zd)" "zsh cd goes through zoxide"
 assert_eq "" "$(sh_src bash 'alias cd 2>/dev/null')" "bash keeps the plain cd"
+
+# --- Task 5: starship with what spaceship showed on macOS
+ST="$REPO/config/starship.toml"
+if [[ -n $STARSHIP_BIN ]]; then
+  mk_home
+  # print-config, without its comment lines
+  sc() { STARSHIP_CONFIG="$ST" "$STARSHIP_BIN" print-config "$@" 2>/dev/null | grep -v '^#'; }
+  assert_eq "" "$(STARSHIP_CONFIG="$ST" "$STARSHIP_BIN" print-config 2>&1 >/dev/null)" "starship reads the config without errors"
+  fmt=$(sc format)
+  for m in directory git_branch git_status package nodejs python rust java golang cmd_duration battery jobs status 'custom.npmrc' character; do
+    assert_eq "1" "$(echo "$fmt" | grep -cE "\\\$\{?$m\}?")" "prompt shows $m"
+  done
+  assert_eq "1" "$(sc package.format | grep -cF -- '-> ')" "package version after '-> '"
+  assert_eq "20" "$(sc battery.display | grep -oE 'threshold = [0-9]+' | grep -oE '[0-9]+')" "battery shown below 20%"
+  for m in azure kubernetes docker_context; do
+    assert_eq "true" "$(sc "$m.disabled" | grep -oE 'true|false' | head -1)" "$m hidden"
+  done
+  assert_eq "1" "$(sc custom.npmrc | grep -c '^command = "npmrc-profile"')" "npmrc segment runs npmrc-profile"
+fi
+mk_home
+mkdir -p "$HOME/work"; touch "$HOME/work/.npmrc" "$HOME/.npmrc"
+assert_eq "work" "$(NPM_CONFIG_USERCONFIG=$HOME/work/.npmrc "$REPO/bin/npmrc-profile")" "npmrc-profile names the active profile"
+NPM_CONFIG_USERCONFIG=$HOME/.npmrc "$REPO/bin/npmrc-profile" >/dev/null; rc=$?
+assert_eq "1:" "$rc:$(NPM_CONFIG_USERCONFIG=$HOME/.npmrc "$REPO/bin/npmrc-profile")" "npmrc-profile is silent for the default ~/.npmrc"
+assert_eq "1" "$(env -u NPM_CONFIG_USERCONFIG "$REPO/bin/npmrc-profile" >/dev/null; echo $?)" "npmrc-profile is silent without a profile"
+assert_eq "1" "$(grep -c 'starship init zsh' "$Z/zshrc")" "zshrc starts starship"
+assert_eq "absent" "$([ -e "$REPO/spaceship" ] && echo present || echo absent)" "spaceship retired"
 
 PATH=$ORIG_PATH
 finish

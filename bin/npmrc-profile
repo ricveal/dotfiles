@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#
+# Print the folder name of the active npmrc profile (mise's
+# NPM_CONFIG_USERCONFIG), or nothing and exit 1 when the default ~/.npmrc is
+# in use. The prompt's npmrc segment (config/starship.toml) shows it.
+
+[[ -n "${NPM_CONFIG_USERCONFIG:-}" ]] || exit 1
+# The profile's folder, symlinks resolved (portable: no realpath -m on macOS)
+dir=$(cd "$(dirname -- "$NPM_CONFIG_USERCONFIG")" 2>/dev/null && pwd -P) || exit 1
+[[ "$dir" == "$(cd "$HOME" && pwd -P)" ]] && exit 1
+basename -- "$dir"

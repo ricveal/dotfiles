@@ -102,6 +102,7 @@ source "$DOTFILES/config/bash/secrets.sh"
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 # fzf key bindings (Ctrl-R history, Ctrl-T files) and ** completion
 (( $+commands[fzf] )) && source <(fzf --zsh)
+(( $+commands[starship] )) && eval "$(starship init zsh)"
 
 # Syntax highlighting last, so it sees every widget defined above
 zsh_plugin fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \

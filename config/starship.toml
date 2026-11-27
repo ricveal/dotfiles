@@ -1,0 +1,84 @@
+# starship prompt for every machine, linked as ~/.config/starship.toml.
+# Omarchy's prompt (directory and git) plus what spaceship showed on macOS:
+# package and tool versions, command duration, battery, jobs, exit code and
+# the active npmrc profile. User and host appear over SSH only, as before.
+
+add_newline = true
+command_timeout = 200
+format = """
+$username$hostname$directory$git_branch$git_status\
+$package${custom.npmrc}$nodejs$bun$deno$ruby$python$golang$rust$java$lua$php\
+$aws$gcloud$terraform$cmd_duration
+$battery$jobs$status$sudo$character"""
+
+[character]
+error_symbol = "[✗](bold cyan)"
+success_symbol = "[❯](bold cyan)"
+
+[directory]
+truncation_length = 2
+truncation_symbol = "…/"
+repo_root_style = "bold cyan"
+repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+
+# Branch in brackets, as spaceship's SPACESHIP_GIT_PREFIX/SUFFIX did
+[git_branch]
+format = "[\\($branch]($style)"
+style = "italic cyan"
+
+[git_status]
+format     = '[$all_status$ahead_behind]($style)[\)](italic cyan) '
+style      = "cyan"
+ahead      = " ⇡${count}"
+diverged   = " ⇕⇡${ahead_count}⇣${behind_count}"
+behind     = " ⇣${count}"
+conflicted = " "
+up_to_date = " "
+untracked  = " ?"
+modified   = " "
+stashed    = ""
+staged     = ""
+renamed    = ""
+deleted    = ""
+
+# Package version, after "-> " (spaceship's SPACESHIP_PACKAGE_PREFIX)
+[package]
+format = "[-> $symbol$version]($style) "
+
+[cmd_duration]
+format = "took [$duration]($style) "
+
+[battery]
+[[battery.display]]
+threshold = 20
+
+[jobs]
+symbol = "✦ "
+
+[status]
+disabled = false
+format = "[$status]($style) "
+
+[sudo]
+disabled = false
+
+# Hidden, as in spaceship/conf.zsh
+[azure]
+disabled = true
+
+[kubernetes]
+disabled = true
+
+[docker_context]
+disabled = true
+
+# The active npmrc profile in Node projects (spaceship's npmrc section)
+[custom.npmrc]
+command = "npmrc-profile"
+# Both a Node project and a profile (detect_* would show it in any folder:
+# starship shows a custom module when detect_* OR when matches)
+when = """
+{ [ -e package.json ] || [ -e .nvmrc ] || [ -e .node-version ] || [ -d node_modules ] ||
+  ls ./*.js ./*.ts ./*.cjs ./*.mjs >/dev/null 2>&1; } && npmrc-profile >/dev/null"""
+format = "[\\($output\\)]($style) "
+style = "green"
