@@ -6,14 +6,28 @@
 pacman "1password"
 # 1Password command line tool
 pacman "1password-cli"
+# Run your GitHub Actions locally
+pacman "act"
 # A simple, modern and secure file encryption tool
 pacman "age"
 # TPM plugin for age
 pacman "age-plugin-tpm"
 # Android platform tools
 pacman "android-tools"
+# Record and share terminal sessions
+pacman "asciinema"
+# A spell checker designed to eventually replace Ispell
+pacman "aspell"
+# A program that lets you manipulate digital audio waveforms
+pacman "audacity"
+# Flash OS images to SD cards & USB drives, safely and easily
+aur "balena-etcher"
 # A fully integrated 3D graphics creation suite
 pacman "blender"
+# An open source multi-tool for exploring and publishing data
+aur "datasette"
+# Official Electron build of draw.io
+pacman "drawio-desktop"
 # Fast, Private & Safe Web Browser
 pacman "firefox"
 # Interface for userspace programs to export a filesystem to the Linux kernel (FUSE 2, needed by AppImages)
@@ -24,20 +38,32 @@ pacman "ghostty"
 pacman "gimp"
 # Syntax-highlighting pager for git and diff output
 pacman "git-delta"
+# Git extension for versioning large files
+pacman "git-lfs"
 # The GitHub CLI
 pacman "github-cli"
 # GitHub Copilot CLI, the Copilot coding agent in your terminal
 pacman "github-copilot-cli"
-# Git extension for versioning large files
-pacman "git-lfs"
+# Core compiler tools for the Go programming language
+pacman "go"
+# The popular web browser by Google (Stable Channel)
+pacman "google-chrome"
+# Multithreaded video transcoder
+pacman "handbrake"
+# human-friendly CLI HTTP client for the API era
+pacman "httpie"
 # Professional vector graphics editor
 pacman "inkscape"
 # A simple terminal UI for docker and docker-compose, written in Go with the gocui library.
 pacman "lazydocker"
+# Discover, download, and run local LLMs
+pacman "lmstudio"
 # Free, open source software for live streaming and recording
 pacman "obs-studio"
 # An innovative superfamily of fonts for code, by GitHub
 pacman "otf-monaspace"
+# Read and write EXIF information
+pacman "perl-image-exiftool"
 # rsync for cloud storage
 pacman "rclone"
 # Systems programming language focused on safety, speed and concurrency
@@ -46,10 +72,28 @@ pacman "rust"
 pacman "sops"
 # A proprietary music streaming service
 pacman "spotify"
+# CLI tool and Python utility functions for manipulating SQLite databases
+aur "sqlite-utils"
+# Sophisticated text editor for code, html and prose - stable build
+pacman "sublime-text-4"
+# A directory listing program displaying a depth indented list of files
+pacman "tree"
+# Monospaced font with programming ligatures
+pacman "ttf-fira-code"
+# Patched font Hack from nerd fonts library
+pacman "ttf-hack-nerd"
+# Typeface for developers, by JetBrains
+pacman "ttf-jetbrains-mono"
+# High number of extra glyphs from popular 'iconic fonts'
+pacman "ttf-nerd-fonts-symbols"
 # Visual Studio Code (vscode): Editor for building and debugging modern web and cloud applications (official binary version)
 pacman "visual-studio-code-bin"
 # Free and open source cross-platform multimedia player and framework
 pacman "vlc"
+# Watches files and records, or triggers actions, when they change
+aur "watchman"
+# A GPU-accelerated cross-platform terminal emulator and multiplexer
+pacman "wezterm"
 # Command-line YAML, XML, TOML processor - jq wrapper for YAML/XML/TOML documents
 pacman "yq"
 # Command line tool for the YubiKey PIV application
