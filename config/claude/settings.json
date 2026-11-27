@@ -1,4 +1,7 @@
 {
+  "model": "opus",
+  "effortLevel": "medium",
+  "theme": "custom:tokyonight",
   "permissions": {
     "defaultMode": "auto"
   },
@@ -7,12 +10,14 @@
     "superpowers:writing-skills": "user-invocable-only"
   },
   "enabledPlugins": {
+    "claude-code-setup@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "github@claude-plugins-official": true,
     "mattpocock-skills@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
     "superpowers@claude-plugins-official": true
-  },
-  "modelSettings": {
-    "claude-sonnet-5": {
-      "effortLevel": "medium"
-    }
   }
 }

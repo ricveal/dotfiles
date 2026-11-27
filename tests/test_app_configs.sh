@@ -46,4 +46,17 @@ assert_eq "tokyonight" "$(jq -r .theme "$O/tui.json" 2>/dev/null)" "opencode 1 u
 assert_eq "tokyonight" "$(jq -r .theme.name "$O/cli.json" 2>/dev/null)" "opencode 2 uses TokyoNight"
 assert_eq "1" "$(grep -c 'config/opencode/cli.json' "$B")" "bootstrap links opencode cli"
 
+# Claude Code settings: the same on every machine
+CS="$C/settings.json"
+assert_eq "auto" "$(jq -r .permissions.defaultMode "$CS")" "claude starts in auto mode"
+assert_eq "opus" "$(jq -r .model "$CS")" "claude defaults to opus"
+assert_eq "medium" "$(jq -r .effortLevel "$CS")" "claude effort is medium"
+assert_eq "null" "$(jq -r .modelSettings "$CS")" "no per-model effort"
+assert_eq "user-invocable-only" "$(jq -r '.skillOverrides["superpowers:systematic-debugging"]' "$CS")" "systematic-debugging only on request"
+assert_eq "claude-code-setup code-review code-simplifier frontend-design github mattpocock-skills playwright security-guidance superpowers" \
+  "$(jq -r '.enabledPlugins | to_entries | map(select(.value)) | map(.key | sub("@.*"; "")) | sort | join(" ")' "$CS")" "claude plugins"
+assert_eq "custom:tokyonight" "$(jq -r .theme "$CS")" "claude uses the TokyoNight theme"
+assert_eq "dark" "$(jq -r .base "$C/themes/tokyonight.json" 2>/dev/null)" "TokyoNight theme is versioned"
+assert_eq "1" "$(grep -c 'config/claude/themes/tokyonight.json' "$B")" "bootstrap links the TokyoNight theme"
+
 finish

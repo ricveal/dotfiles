@@ -120,9 +120,10 @@ ln -s "${HOME}/dotfiles/config/opencode/tui.json" "${HOME}/.config/opencode/tui.
 ln -s "${HOME}/dotfiles/config/opencode/cli.json" "${HOME}/.config/opencode/cli.json"
 
 # Claude Code: generic rules and settings (each dotfiles layer adds its own rules)
-mkdir -p "${HOME}/.claude/rules"
+mkdir -p "${HOME}/.claude/rules" "${HOME}/.claude/themes"
 ln -s "${HOME}/dotfiles/config/claude/rules/general.md" "${HOME}/.claude/rules/general.md"
 ln -s "${HOME}/dotfiles/config/claude/settings.json" "${HOME}/.claude/settings.json"
+ln -s "${HOME}/dotfiles/config/claude/themes/tokyonight.json" "${HOME}/.claude/themes/tokyonight.json"
 
 ###############################################################################
 # 6. Tools                                                                    #
