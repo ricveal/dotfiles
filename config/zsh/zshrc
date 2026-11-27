@@ -8,6 +8,9 @@ export DOTFILES=${${(%):-%x}:A:h:h:h}
 # /etc/locale.gen and locale-gen); otherwise the system's
 [[ $(locale -a 2>/dev/null) == *es_ES.[Uu][Tt][Ff]* ]] && export LANG=es_ES.UTF-8
 export EDITOR="nvim"
+export SUDO_EDITOR="$EDITOR"
+# bat in the terminal's own colours
+export BAT_THEME=ansi
 
 # Once each: the rc is sourced again by nested shells, tmux and `source ~/.zshrc`
 typeset -U path PATH

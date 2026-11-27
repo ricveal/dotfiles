@@ -106,9 +106,8 @@ format-drive() {
     lsblk -d -o NAME -n | awk '{print "/dev/"$1}'
   else
     echo "WARNING: This will completely erase all data on $1 and label it '$2'."
-    read -rp "Are you sure you want to continue? (y/N): " confirm
-
-    if [[ $confirm =~ ^[Yy]$ ]]; then
+    # bin/confirm: zsh's read -p reads from a coprocess, not a prompt
+    if confirm "Are you sure you want to continue?"; then
       sudo wipefs -a "$1"
       sudo dd if=/dev/zero of="$1" bs=1M count=100 status=progress
       sudo parted -s "$1" mklabel gpt

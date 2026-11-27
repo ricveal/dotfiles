@@ -33,6 +33,7 @@ mkdir -p "$HOME/.config/zsh/conf.d"; echo 'export LAYER_Z=1' > "$HOME/.config/zs
 assert_eq "1" "$(zi 'echo $LAYER_Z')" "zshrc loads layers"
 shim locale 'echo C; echo es_ES.utf8'
 assert_eq "es_ES.UTF-8 nvim" "$(zi 'echo $LANG $EDITOR')" "Spanish locale and nvim"
+assert_eq "nvim ansi" "$(zi 'echo $SUDO_EDITOR $BAT_THEME')" "sudoedit uses nvim and bat the terminal's colours"
 shim locale 'echo C; echo en_US.utf8'
 assert_eq "C.UTF-8" "$(ZI_ENV="LANG=C.UTF-8" zi 'echo $LANG')" "LANG left alone when es_ES isn't generated"
 
@@ -122,6 +123,15 @@ assert_eq "0" "$(grep -cE 'zsh-update-theme|omz_update' "$M/functions")" "no oh-
 assert_eq "1:0" "$(grep -c '^brew "eza"' "$REPO/Brewfile"):$(grep -c '^brew "lsd"' "$REPO/Brewfile")" "Brewfile has eza, not lsd"
 mk_home
 [[ $OSTYPE == linux* ]] && assert_eq "y:y" "$(zi 'typeset -f open >/dev/null && echo y'):$(zi 'typeset -f format-drive >/dev/null && echo y')" "open and format-drive on Linux"
+if [[ $OSTYPE == linux* ]]; then
+  # format-drive asks first: yes runs the (fake) sudo commands, no runs none
+  shim sudo 'echo "sudo $*" >> "$HOME/sudo.log"'
+  # confirm as a function: zshrc puts dotfiles/bin ahead of the shims
+  zi 'confirm() { return 0; }; format-drive /dev/sdz label' </dev/null >/dev/null
+  assert_eq "1" "$(grep -c 'wipefs -a /dev/sdz' "$HOME/sudo.log" 2>/dev/null)" "format-drive runs after a yes"
+  rm -f "$HOME/sudo.log"; zi 'confirm() { return 1; }; format-drive /dev/sdz label' </dev/null >/dev/null
+  assert_eq "absent" "$([ -e "$HOME/sudo.log" ] && echo present || echo absent)" "format-drive stops after a no"
+fi
 assert_eq "1" "$(zi 'alias cd' | grep -c zd)" "zsh cd goes through zoxide"
 assert_eq "" "$(sh_src bash 'alias cd 2>/dev/null')" "bash keeps the plain cd"
 

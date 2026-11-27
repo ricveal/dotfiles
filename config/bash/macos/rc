@@ -1,0 +1,2 @@
+# Kept for Macs whose ~/.zshrc still links here: relink ~/.zshrc to config/zsh/zshrc
+source "${${(%):-%x}:A:h:h:h}/zsh/zshrc"
