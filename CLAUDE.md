@@ -43,7 +43,8 @@ refreshes `config/alfred/third-party-workflows.md`. `update` runs `brew-up`.
 `Archfile` is the same for Arch/Omarchy: what every Linux machine adds on top
 of what Omarchy installs. Record new installs with `pkg-sync` (it leaves out
 Omarchy's own lists and the local `~/.config/archfiles/ignore`); install what
-is missing with `pkg-install`.
+is missing with `pkg-install`, which also installs the Brewfiles' VS Code
+extensions (one list for both systems).
 
 ## App configs
 
