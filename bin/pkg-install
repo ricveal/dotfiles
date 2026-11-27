@@ -36,7 +36,10 @@ if (( ${#official[@]} )); then
   omarchy pkg add "${official[@]}"
 fi
 if (( ${#aur[@]} )); then
-  omarchy pkg aur add "${aur[@]}"
+  # Build with the system's tools: mise's python, first on PATH, lacks the
+  # modules AUR PKGBUILDs use (python -m build, installer)
+  no_mise_path=$(tr ':' '\n' <<< "$PATH" | grep -v '/mise/' | paste -sd:)
+  PATH="$no_mise_path" omarchy pkg aur add "${aur[@]}"
 fi
 
 # VS Code extensions declared in the Brewfile and its layers

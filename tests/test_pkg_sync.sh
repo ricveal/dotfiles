@@ -63,6 +63,11 @@ echo 'pacman "layered"' > "$ARCHFILES_DIR/extra.Archfile"
 "$INST" >/dev/null 2>&1; rc=$?
 assert_eq "0" "$rc" "pkg-install exits 0"
 assert_eq "omarchy pkg add new1 layered|omarchy pkg aur add newaur" "$(tr '\n' '|' < "$HOME/omarchy.log" | sed 's/|$//')" "installs only what's missing, AUR apart"
+# AUR builds use the system's tools, not mise's (its python lacks makepkg's modules)
+setup; printf 'aur "newaur"\n' > "$DOTFILES/Archfile"
+shim omarchy 'echo "$PATH" >> "$HOME/omarchy.log"'
+PATH="$HOME/.local/share/mise/installs/python/latest/bin:$HOME/.local/share/mise/shims:$PATH" "$INST" >/dev/null 2>&1
+assert_eq "0" "$(grep -c mise "$HOME/omarchy.log")" "AUR builds run without mise on PATH"
 setup; printf 'pacman "mine"\n' > "$DOTFILES/Archfile"
 "$INST" >/dev/null 2>&1
 assert_eq "absent" "$([ -e "$HOME/omarchy.log" ] && echo present || echo absent)" "nothing missing, nothing installed"
