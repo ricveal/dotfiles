@@ -28,6 +28,15 @@ window-padding-color = background
 # Horizontal window padding
 window-padding-x = 8
 
+# Vertical window padding
+window-padding-y = 14
+
+# No size overlay while resizing
+resize-overlay = never
+
+# Flat tab bar (GTK, Linux only)
+gtk-toolbar-style = flat
+
 # Invert cursor foreground/background for visibility
 cursor-invert-fg-bg = true
 
@@ -53,6 +62,7 @@ font-feature = +liga
 
 # Cursor style
 cursor-style = block
+cursor-style-blink = false
 
 # ==========================
 # Clipboard Settings

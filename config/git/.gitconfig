@@ -51,6 +51,7 @@
 
 [rerere]
   enabled = true
+  autoupdate = true          # stage the resolutions it reuses
 
 # ─────────────────────────────────────────────
 # Diff & merge UX

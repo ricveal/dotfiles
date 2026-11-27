@@ -41,7 +41,8 @@ O="$REPO/config/opencode"
 assert_ok "opencode.json is valid JSON" jq -e . "$O/opencode.json"
 assert_eq "disabled" "$(jq -r .share "$O/opencode.json" 2>/dev/null)" "opencode sessions can't be shared"
 assert_eq "opencode" "$(jq -r '.disabled_providers[]' "$O/opencode.json" 2>/dev/null)" "opencode's own provider is hidden"
-assert_eq "false" "$(jq -r .autoupdate "$O/opencode.json" 2>/dev/null)" "opencode doesn't update itself"
+assert_eq "disable" "$(jq -r .update "$O/opencode.json" 2>/dev/null)" "opencode doesn't update itself"
+assert_eq "null" "$(jq -r .autoupdate "$O/opencode.json" 2>/dev/null)" "opencode uses the v2 update key"
 assert_eq "tokyonight" "$(jq -r .theme "$O/tui.json" 2>/dev/null)" "opencode 1 uses TokyoNight"
 assert_eq "tokyonight" "$(jq -r .theme.name "$O/cli.json" 2>/dev/null)" "opencode 2 uses TokyoNight"
 assert_eq "1" "$(grep -c 'config/opencode/cli.json' "$B")" "bootstrap links opencode cli"
@@ -69,5 +70,15 @@ assert_eq "$REPO" "$(env -i HOME="$(mktemp -d)" PATH=/usr/bin:/bin zsh -f -i -c 
 assert_eq "0" "$(grep -c 'oh-my-zsh' "$REPO/CLAUDE.md")" "CLAUDE.md doesn't mention oh-my-zsh"
 assert_eq "0" "$(grep -c "omarchy-zsh" "$REPO/config/omarchy-drift/watch")" "omarchy-drift doesn't watch omarchy-zsh (uninstalled)"
 assert_eq "1" "$(grep -c '^brew "starship"' "$REPO/Brewfile")" "Brewfile installs starship"
+
+# git: rerere also stages the resolutions it reuses
+assert_eq "true" "$(git config -f "$REPO/config/git/.gitconfig" rerere.autoupdate)" "git rerere autoupdate"
+# tmux: the title string needs titles on
+assert_eq "1" "$(grep -c "^set-option -g set-titles on$" "$REPO/config/tmux/tmux.conf")" "tmux sets terminal titles"
+assert_eq "absent" "$([ -x "$REPO/config/tmux/tmux.conf" ] && echo present || echo absent)" "tmux.conf is not executable"
+# ghostty: settings taken from Omarchy
+for s in "window-padding-y = 14" "resize-overlay = never" "gtk-toolbar-style = flat" "cursor-style-blink = false"; do
+  assert_eq "1" "$(grep -cxF "$s" "$REPO/config/ghostty/config")" "ghostty: $s"
+done
 
 finish
