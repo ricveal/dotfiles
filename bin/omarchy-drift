@@ -6,6 +6,8 @@
 #
 #   omarchy-drift             changes in Omarchy's defaults since the last review
 #   omarchy-drift --reviewed  mark the current state as reviewed
+#   omarchy-drift --all       the repo's configs against Omarchy's defaults, in full
+#   omarchy-drift --check     one line when something is pending (post-update hook)
 #
 # Watched tools: config/omarchy-drift/watch. State: a private git repo in
 # ~/.local/state/omarchy-drift holding Omarchy's defaults as last reviewed.
@@ -139,7 +141,43 @@ show_pending() {
   fi
 }
 
+# check — one line when something is pending, nothing otherwise (post-update hook)
+check() {
+  local files migrations
+  snapshot
+  files=$(pending_files | grep -c .)
+  migrations=$(new_migrations | grep -c .)
+  ((files + migrations)) || return 0
+  echo "Omarchy changed $files watched files and added $migrations migrations: run omarchy-drift"
+}
+
+# show_all — each repo config against Omarchy's default, in full
+show_all() {
+  local dotfiles src target repo
+  dotfiles=${DOTFILES:-$(cd "$(dirname "$0")/.." && pwd)}
+  while IFS=$'\t' read -r src target repo; do
+    [[ $src == - || $repo == - || ! -e $src || ! -e $dotfiles/$repo ]] && continue
+    printf '== %s\n' "$(store_name "$src" "$target" "$repo")"
+    git --no-pager "${COLOR_OPT[@]}" diff --no-index -- "$src" "$dotfiles/$repo"
+  done < <(read_watch)
+  return 0
+}
+
 case ${1:-} in
   "") show_pending ;;
   --reviewed) mark_reviewed ;;
+  --check) check ;;
+  --all)
+    # One pager for every tool, not one per diff
+    if [[ -t 1 ]]; then
+      COLOR_OPT=(-c color.ui=always)
+      show_all | $(git var GIT_PAGER)
+    else
+      show_all
+    fi
+    ;;
+  *)
+    echo "usage: omarchy-drift [--reviewed | --all | --check]" >&2
+    exit 2
+    ;;
 esac

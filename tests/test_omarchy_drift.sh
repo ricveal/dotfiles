@@ -86,5 +86,27 @@ assert_eq "0" "$(echo "$out" | grep -c '^Nothing new')" "a new migration alone i
 setup; "$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
 assert_eq "0" "$(cat "$(STATE_REPO)/last-migration" 2>/dev/null)" "no migrations keeps last-migration numeric"
 
+# --- --check and --all
+setup; "$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
+assert_eq "" "$("$REPO/bin/omarchy-drift" --check 2>&1)" "check is silent when nothing is new"
+echo "font-size = 10" > "$HOME/omarchy/config/ghostty/config"
+mig 1780000000 "Tweak ghostty" 'f="$HOME/.config/ghostty/config"'
+assert_eq "Omarchy changed 1 watched files and added 1 migrations: run omarchy-drift" "$("$REPO/bin/omarchy-drift" --check 2>&1)" "check summarises in one line"
+"$REPO/bin/omarchy-drift" --check >/dev/null 2>&1; rc=$?
+assert_eq "0" "$rc" "check exits 0 with pending changes"
+
+setup
+assert_eq "Omarchy changed 2 watched files and added 0 migrations: run omarchy-drift" "$("$REPO/bin/omarchy-drift" --check 2>&1)" "check on first run counts every file"
+
+setup; mkdir -p "$HOME/dots/config/ghostty"; echo "font-size = 12" > "$HOME/dots/config/ghostty/config"
+out=$(DOTFILES=$HOME/dots "$REPO/bin/omarchy-drift" --all 2>&1); rc=$?
+assert_eq "0" "$rc" "all exits 0 with differences"
+assert_eq "1" "$(echo "$out" | grep -c '^+font-size = 12')" "all diffs the repo against Omarchy"
+assert_eq "1" "$(echo "$out" | grep -c '^== ghostty/config')" "all names each tool"
+assert_eq "0" "$(echo "$out" | grep -c '^== nvim')" "all skips tools missing from the repo"
+
+"$REPO/bin/omarchy-drift" --bogus >/dev/null 2>&1; rc=$?
+assert_eq "2" "$rc" "unknown option exits 2"
+
 PATH=$ORIG_PATH
 finish
