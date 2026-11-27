@@ -81,4 +81,10 @@ for s in "window-padding-y = 14" "resize-overlay = never" "gtk-toolbar-style = f
   assert_eq "1" "$(grep -cxF "$s" "$REPO/config/ghostty/config")" "ghostty: $s"
 done
 
+# hypr: Omarchy's per-user overrides (monitors.lua stays per machine)
+for f in input bindings looknfeel autostart; do
+  assert_ok "hypr/$f.lua in the repo" test -f "$REPO/config/hypr/$f.lua"
+done
+assert_eq "absent" "$([ -e "$REPO/config/hypr/monitors.lua" ] && echo present || echo absent)" "hypr/monitors.lua stays out of the repo"
+
 finish
