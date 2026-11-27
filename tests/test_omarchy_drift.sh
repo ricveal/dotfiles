@@ -66,6 +66,19 @@ setup; shim pacman 'echo "omarchy 4.5.0-3"'
 "$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
 assert_eq "Reviewed Omarchy omarchy 4.5.0-3" "$(git -C "$(STATE_REPO)" log -1 --format=%s 2>/dev/null)" "review commit names the version"
 
+setup; printf '*.log\n' > "$HOME/excludes"; printf '[core]\n  excludesFile = %s\n' "$HOME/excludes" > "$HOME/.gitconfig"
+echo "a" > "$HOME/omarchy/nvim/x.log"; printf 'data\n' > "$HOME/omarchy/nvim/.gitignore"; echo "a" > "$HOME/omarchy/nvim/data"
+"$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
+echo "b" > "$HOME/omarchy/nvim/x.log"; echo "b" > "$HOME/omarchy/nvim/data"
+out=$("$REPO/bin/omarchy-drift" 2>&1)
+assert_eq "1" "$(echo "$out" | grep -cE '^\+\+\+ [a-z]/nvim/x.log')" "files the user's git ignores are still watched"
+assert_eq "1" "$(echo "$out" | grep -cE '^\+\+\+ [a-z]/nvim/data')" "files a copied .gitignore ignores are still watched"
+
+setup; echo "$HOME/omarchy/nvim .git/x -" >> "$HOME/watch"; echo "$HOME/omarchy/nvim last-migration -" >> "$HOME/watch"
+"$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1; "$REPO/bin/omarchy-drift" >/dev/null 2>&1
+assert_eq "1" "$(git -C "$(STATE_REPO)" rev-list --count HEAD 2>/dev/null)" "a watch line can't overwrite the state repo's .git"
+assert_eq "0" "$(cat "$(STATE_REPO)/last-migration" 2>/dev/null)" "a watch line can't overwrite last-migration"
+
 # --- new migrations
 setup
 mig 1780000000 "Tweak ghostty" 'f="$HOME/.config/ghostty/config"'
@@ -82,6 +95,12 @@ out=$("$REPO/bin/omarchy-drift" 2>&1)
 assert_eq "0" "$(echo "$out" | grep -c 'Tweak ghostty')" "reviewed migrations are not listed again"
 assert_eq "1" "$(echo "$out" | grep -c 'Tweak nvim')" "new migration after review is listed"
 assert_eq "0" "$(echo "$out" | grep -c '^Nothing new')" "a new migration alone is something new"
+
+setup; "$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
+echo "font-size = 10" > "$HOME/omarchy/config/ghostty/config"; mig 1780000400 "Tweak ghostty again" 'f="$HOME/.config/ghostty/config"'
+out=$("$REPO/bin/omarchy-drift" 2>&1)
+m=$(echo "$out" | grep -n 'Tweak ghostty again' | cut -d: -f1); d=$(echo "$out" | grep -n '^+font-size = 10' | cut -d: -f1)
+assert_eq "1" "$(( ${m:-99} < ${d:-0} ))" "migrations are listed before the diff"
 
 setup; mig 1780000300 "Tweak nvim via XDG" 'd=${XDG_CONFIG_HOME:-$HOME/.config}/nvim'
 assert_eq "1" "$("$REPO/bin/omarchy-drift" 2>&1 | grep -c 'Tweak nvim via XDG')" "matches paths written with XDG_CONFIG_HOME"

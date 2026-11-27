@@ -15,8 +15,10 @@
 OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
 WATCH=${OMARCHY_DRIFT_WATCH:-$(dirname "$0")/../config/omarchy-drift/watch}
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-drift
-# Independent of the user's git config (commit signing, useConfigOnly)
-G=(git -c user.name=omarchy-drift -c user.email=omarchy-drift@localhost -c commit.gpgsign=false -C "$STATE")
+# Independent of the user's git config: commit signing, useConfigOnly, and ignore rules
+# (their excludesFile, or a .gitignore copied in with a default) that would hide changes
+G=(git -c user.name=omarchy-drift -c user.email=omarchy-drift@localhost -c commit.gpgsign=false
+   -c core.excludesFile=/dev/null -C "$STATE")
 
 if [[ ! -d $OMARCHY_PATH/migrations ]]; then
   echo "omarchy-drift: Omarchy not found, nothing to do."
@@ -32,7 +34,8 @@ read_watch() {
     # point at the state folder itself or outside it
     local name
     name=$(store_name "$src" "$target" "$repo")
-    if [[ -z $repo || $name == - || $name == . || $name == /* || /$name/ == */../* ]]; then
+    if [[ -z $repo || $name == - || $name == . || $name == /* || /$name/ == */../* ||
+          ${name%%/*} == .git || $name == last-migration ]]; then
       echo "omarchy-drift: skipping watch line: $src $target $repo" >&2
       continue
     fi
@@ -57,7 +60,7 @@ snapshot() {
     mkdir -p "$(dirname "$STATE/$name")"
     cp -r "$src" "$STATE/$name"
   done < <(read_watch)
-  "${G[@]}" add -A
+  "${G[@]}" add -A -f
 }
 
 has_baseline() { "${G[@]}" rev-parse -q --verify HEAD >/dev/null; }
@@ -108,8 +111,17 @@ new_migrations() {
   done < <(migration_files)
 }
 
-# Interactive runs get the user's git pager (delta); pipes and tests plain text
-[[ -t 1 ]] && PAGER_OPT=() || PAGER_OPT=(--no-pager)
+# paged <function> — on a terminal, the whole output goes through one git pager
+# (delta here), in colour; pipes and tests get plain text
+COLOR_OPT=()
+paged() {
+  if [[ -t 1 ]]; then
+    COLOR_OPT=(-c color.ui=always)
+    "$1" | $(git var GIT_PAGER)
+  else
+    "$1"
+  fi
+}
 
 # mark_reviewed — record the current defaults as reviewed
 mark_reviewed() {
@@ -120,7 +132,7 @@ mark_reviewed() {
   newest=$(migration_files | tail -1 | cut -d' ' -f1)
   [[ -n $newest ]] && echo "$newest" > "$STATE/last-migration"
   [[ -f $STATE/last-migration ]] || echo 0 > "$STATE/last-migration"
-  "${G[@]}" add -A
+  "${G[@]}" add -A -f
   "${G[@]}" commit -q --allow-empty -m "Reviewed Omarchy $version"
   echo "Marked as reviewed."
 }
@@ -129,16 +141,18 @@ show_pending() {
   local migrations
   snapshot
   migrations=$(new_migrations)
-  if ! has_baseline; then
-    echo "No baseline yet. Review the full differences with 'omarchy-drift --all', then run 'omarchy-drift --reviewed'."
-  elif [[ -z $(pending_files) && -z $migrations ]]; then
+  if has_baseline && [[ -z $(pending_files) && -z $migrations ]]; then
     echo "Nothing new since $("${G[@]}" log -1 --format=%cs)"
     return
-  elif [[ -n $(pending_files) ]]; then
-    "${G[@]}" "${PAGER_OPT[@]}" diff --cached HEAD
   fi
+  has_baseline ||
+    echo "No baseline yet. Review the full differences with 'omarchy-drift --all', then run 'omarchy-drift --reviewed'."
+  # Migrations first, so a long diff doesn't bury them
   if [[ -n $migrations ]]; then
-    printf '\nNew migrations touching watched configs:\n%s\n' "$migrations"
+    printf '\nNew migrations touching watched configs:\n%s\n\n' "$migrations"
+  fi
+  if has_baseline && [[ -n $(pending_files) ]]; then
+    "${G[@]}" --no-pager "${COLOR_OPT[@]}" diff --cached HEAD
   fi
 }
 
@@ -165,18 +179,10 @@ show_all() {
 }
 
 case ${1:-} in
-  "") show_pending ;;
+  "") paged show_pending ;;
   --reviewed) mark_reviewed ;;
   --check) check ;;
-  --all)
-    # One pager for every tool, not one per diff
-    if [[ -t 1 ]]; then
-      COLOR_OPT=(-c color.ui=always)
-      show_all | $(git var GIT_PAGER)
-    else
-      show_all
-    fi
-    ;;
+  --all) paged show_all ;;
   *)
     echo "usage: omarchy-drift [--reviewed | --all | --check]" >&2
     exit 2
