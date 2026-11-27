@@ -33,6 +33,26 @@ setopt COMBINING_CHARS
 setopt AUTO_CD                # a directory name alone enters it
 setopt CORRECT                # offer to fix mistyped commands
 
+# --- Plugins, from system packages (pacman on Arch, Homebrew on macOS)
+: ${ZSH_PLUGIN_PATH:=/usr/share/zsh/plugins:${HOMEBREW_PREFIX:-/opt/homebrew}/share}
+# zsh_plugin <path>... — source the first <dir>/<path> found along
+# ZSH_PLUGIN_PATH; a missing plugin is skipped silently
+zsh_plugin() {
+  local dir rel
+  for dir in ${(s.:.)ZSH_PLUGIN_PATH}; do
+    for rel in "$@"; do
+      [[ -r $dir/$rel ]] && { source "$dir/$rel"; return 0; }
+    done
+  done
+  return 1
+}
+# zsh-completions: Homebrew ships it as a folder to add to fpath (Arch puts it
+# in site-functions, already there); before compinit
+for _dir in ${(s.:.)ZSH_PLUGIN_PATH}; do
+  [[ -d $_dir/zsh-completions ]] && fpath=("$_dir/zsh-completions" $fpath)
+done
+unset _dir
+
 # --- Completion
 setopt COMPLETE_IN_WORD ALWAYS_TO_END AUTO_LIST LIST_AMBIGUOUS AUTO_MENU
 unsetopt MENU_COMPLETE BASH_AUTO_LIST
@@ -52,6 +72,18 @@ zstyle ':completion:*' match-hidden-files off
 bindkey '^[[Z' reverse-menu-complete
 bindkey -M menuselect '^[[Z' reverse-menu-complete
 
+# Suggestions from history in grey (→ accepts)
+zsh_plugin zsh-autosuggestions/zsh-autosuggestions.zsh
+# Up/Down search history for what's typed, anywhere in the command; without
+# the plugin, by prefix
+if zsh_plugin zsh-history-substring-search/zsh-history-substring-search.zsh; then
+  bindkey '^[[A' history-substring-search-up
+  bindkey '^[[B' history-substring-search-down
+else
+  bindkey '^[[A' history-search-backward
+  bindkey '^[[B' history-search-forward
+fi
+
 case $OSTYPE in
   darwin*) source "$DOTFILES/config/zsh/macos.zsh" ;;
   linux*) source "$DOTFILES/config/zsh/linux.zsh" ;;
@@ -70,3 +102,7 @@ source "$DOTFILES/config/bash/secrets.sh"
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 # fzf key bindings (Ctrl-R history, Ctrl-T files) and ** completion
 (( $+commands[fzf] )) && source <(fzf --zsh)
+
+# Syntax highlighting last, so it sees every widget defined above
+zsh_plugin fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \
+  zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh

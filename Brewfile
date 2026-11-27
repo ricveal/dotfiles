@@ -85,6 +85,14 @@ brew "yt-dlp"
 brew "yubico-piv-tool"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
+# Fish-like fast/unobtrusive autosuggestions for zsh
+brew "zsh-autosuggestions"
+# Additional completion definitions for zsh
+brew "zsh-completions"
+# Feature-rich syntax highlighting for Zsh
+brew "zsh-fast-syntax-highlighting"
+# Zsh port of Fish shell's history search
+brew "zsh-history-substring-search"
 # UNIX shell (command interpreter)
 brew "zsh"
 # The AI coding agent built for the terminal.

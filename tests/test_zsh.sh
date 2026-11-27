@@ -48,5 +48,28 @@ assert_eq "1" "$(zi 'zstyle -L ":completion:*" menu' | grep -c select)" "complet
 assert_eq "1" "$(zi 'alias history' | grep -c 'fc -l.*%d/%m/%Y')" "history shows dd/mm/yyyy dates"
 [[ $OSTYPE == linux* ]] && assert_eq "1" "$(zi 'zstyle -L ":completion:*:-command-:*" ignored-patterns' | grep -c 'omarchy-')" "omarchy-* commands hidden from completion on Linux"
 
+# --- Task 3: plugins from system packages (Arch and Homebrew layouts)
+fake_plugin() { mkdir -p "$(dirname "$HOME/plugins/$1")"; printf '%s\n' "echo ${2:-$1} >> \$HOME/plugins.log" "${3:-}" > "$HOME/plugins/$1"; }
+mk_home
+fake_plugin zsh-autosuggestions/zsh-autosuggestions.zsh autosuggestions
+fake_plugin zsh-history-substring-search/zsh-history-substring-search.zsh substring \
+  'history-substring-search-up() {}; history-substring-search-down() {}; zle -N history-substring-search-up; zle -N history-substring-search-down'
+fake_plugin fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh highlighting   # Arch (AUR)
+mkdir -p "$HOME/plugins/zsh-completions"; echo '#compdef fakecmd' > "$HOME/plugins/zsh-completions/_fakecmd"  # Homebrew
+ZI_ENV="ZSH_PLUGIN_PATH=$HOME/plugins" zi 'echo ok' >/dev/null
+assert_eq "autosuggestions substring highlighting" "$(tr '\n' ' ' < "$HOME/plugins.log" | sed 's/ $//')" "plugins load, syntax highlighting last"
+assert_eq "1" "$(ZI_ENV="ZSH_PLUGIN_PATH=$HOME/plugins" zi 'echo ${_comps[fakecmd]}' | grep -c _fakecmd)" "zsh-completions definitions reach compinit"
+assert_eq "1" "$(ZI_ENV="ZSH_PLUGIN_PATH=$HOME/plugins" zi 'bindkey "^[[A"' | grep -c history-substring-search-up)" "Up searches history by substring"
+rm -rf "$HOME/plugins"; mkdir -p "$HOME/plugins"
+fake_plugin zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh brew-highlighting   # Homebrew
+ZI_ENV="ZSH_PLUGIN_PATH=$HOME/plugins" zi 'echo ok' >/dev/null
+assert_eq "1" "$(grep -c brew-highlighting "$HOME/plugins.log")" "Homebrew's fast-syntax-highlighting path"
+assert_eq "ok" "$(ZI_ENV="ZSH_PLUGIN_PATH=$HOME/none" zi 'echo ok')" "missing plugins print nothing"
+assert_eq "1" "$(ZI_ENV="ZSH_PLUGIN_PATH=$HOME/none" zi 'bindkey "^[[A"' | grep -c history-search-backward)" "Up searches by prefix without the plugin"
+B="$REPO/Brewfile"
+for p in zsh-autosuggestions zsh-fast-syntax-highlighting zsh-history-substring-search zsh-completions; do
+  assert_eq "1" "$(grep -c "^brew \"$p\"" "$B")" "Brewfile installs $p"
+done
+
 PATH=$ORIG_PATH
 finish
