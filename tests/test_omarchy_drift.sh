@@ -127,6 +127,15 @@ assert_eq "1" "$(echo "$out" | grep -c '^+font-size = 12')" "all diffs the repo 
 assert_eq "1" "$(echo "$out" | grep -c '^== ghostty/config')" "all names each tool"
 assert_eq "0" "$(echo "$out" | grep -c '^== nvim')" "all skips tools missing from the repo"
 
+mkdir -p "$HOME/dots/config/nvim"; echo "-- mine" > "$HOME/dots/config/nvim/init.lua"
+out=$(DOTFILES=$HOME/dots "$REPO/bin/omarchy-drift" --all ghostty 2>&1); rc=$?
+assert_eq "0" "$rc" "all <tool> exits 0"
+assert_eq "1" "$(echo "$out" | grep -c '^== ghostty/config')" "all <tool> shows that tool"
+assert_eq "0" "$(echo "$out" | grep -c '^== nvim')" "all <tool> leaves out the others"
+out=$(DOTFILES=$HOME/dots "$REPO/bin/omarchy-drift" --all kitty 2>&1); rc=$?
+assert_eq "2" "$rc" "all with an unknown tool exits 2"
+assert_eq "1" "$(echo "$out" | grep -c 'ghostty nvim')" "unknown tool lists the watched ones"
+
 "$REPO/bin/omarchy-drift" --bogus >/dev/null 2>&1; rc=$?
 assert_eq "2" "$rc" "unknown option exits 2"
 

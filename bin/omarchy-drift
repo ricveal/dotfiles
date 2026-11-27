@@ -6,7 +6,7 @@
 #
 #   omarchy-drift             changes in Omarchy's defaults since the last review
 #   omarchy-drift --reviewed  mark the current state as reviewed
-#   omarchy-drift --all       the repo's configs against Omarchy's defaults, in full
+#   omarchy-drift --all [tool]  the repo's configs against Omarchy's defaults, in full
 #   omarchy-drift --check     one line when something is pending (post-update hook)
 #
 # Watched tools: config/omarchy-drift/watch. State: a private git repo in
@@ -117,9 +117,9 @@ COLOR_OPT=()
 paged() {
   if [[ -t 1 ]]; then
     COLOR_OPT=(-c color.ui=always)
-    "$1" | $(git var GIT_PAGER)
+    "$@" | $(git var GIT_PAGER)
   else
-    "$1"
+    "$@"
   fi
 }
 
@@ -166,13 +166,20 @@ check() {
   echo "Omarchy changed $files watched files and added $migrations migrations: run omarchy-drift"
 }
 
-# show_all — each repo config against Omarchy's default, in full
+# tool_of <name> — the tool a stored name belongs to (tmux/tmux.conf → tmux)
+tool_of() {
+  echo "${1%%/*}"
+}
+
+# show_all [tool] — each repo config (or only that tool's) against Omarchy's default, in full
 show_all() {
-  local dotfiles src target repo
+  local dotfiles src target repo name
   dotfiles=${DOTFILES:-$(cd "$(dirname "$0")/.." && pwd)}
   while IFS=$'\t' read -r src target repo; do
     [[ $src == - || $repo == - || ! -e $src || ! -e $dotfiles/$repo ]] && continue
-    printf '== %s\n' "$(store_name "$src" "$target" "$repo")"
+    name=$(store_name "$src" "$target" "$repo")
+    [[ -n ${1:-} && $(tool_of "$name") != "$1" ]] && continue
+    printf '== %s\n' "$name"
     git --no-pager "${COLOR_OPT[@]}" diff --no-index -- "$src" "$dotfiles/$repo"
   done < <(read_watch)
   return 0
@@ -182,9 +189,21 @@ case ${1:-} in
   "") paged show_pending ;;
   --reviewed) mark_reviewed ;;
   --check) check ;;
-  --all) paged show_all ;;
+  --all)
+    # An unknown tool would print nothing: list the watched ones instead
+    if [[ -n ${2:-} ]]; then
+      tools=$(read_watch | while IFS=$'\t' read -r src target repo; do
+        [[ $src == - ]] || tool_of "$(store_name "$src" "$target" "$repo")"
+      done | tr '\n' ' ')
+      if [[ " $tools" != *" $2 "* ]]; then
+        echo "omarchy-drift: unknown tool '$2'. Watched: ${tools% }" >&2
+        exit 2
+      fi
+    fi
+    paged show_all "${2:-}"
+    ;;
   *)
-    echo "usage: omarchy-drift [--reviewed | --all | --check]" >&2
+    echo "usage: omarchy-drift [--reviewed | --all [tool] | --check]" >&2
     exit 2
     ;;
 esac
