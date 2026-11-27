@@ -3,3 +3,12 @@
 
 # Same on-screen size as 12 on Linux: macOS counts 72 points per inch, Linux 96
 font-size = 16
+
+# Treat Option as Alt
+macos-option-as-alt = left
+
+# Hidden titlebar
+macos-titlebar-style = hidden
+
+# Display-P3 colour gamut (other systems use sRGB)
+window-colorspace = display-p3

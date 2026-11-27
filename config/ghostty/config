@@ -4,9 +4,6 @@
 # Auto-update disabled
 auto-update = off
 
-# Treat Option as Alt on macOS
-macos-option-as-alt = left
-
 # Don't ask for confirmation when closing a terminal
 confirm-close-surface = false
 
@@ -19,9 +16,6 @@ theme = dark:TokyoNight,light:Catppuccin Latte
 # Bold text appears brighter
 bold-is-bright = true
 
-# macOS titlebar style
-macos-titlebar-style = hidden
-
 # Enable window decorations
 window-decoration = true
 
@@ -33,9 +27,6 @@ window-padding-color = background
 
 # Horizontal window padding
 window-padding-x = 8
-
-# Use Display-P3 color gamut on macOS; on other systems, the default sRGB is used
-window-colorspace = display-p3
 
 # Invert cursor foreground/background for visibility
 cursor-invert-fg-bg = true
