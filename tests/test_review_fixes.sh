@@ -53,6 +53,33 @@ assert_eq "0" "$(grep -c xclip "$T")" "tmux copy doesn't use xclip"
 assert_eq "1" "$(grep -c '^bind C-a send-prefix' "$T")" "C-a C-a sends the prefix"
 assert_eq "5" "$(grep -oE 'status-interval [0-9]+' "$T" | awk '{print $2}')" "status refreshes every 5 s"
 
+# Same path on every OS (Omarchy's migrations edit ~/.config/tmux/tmux.conf)
+assert_eq "1" "$(grep -c 'config/tmux/tmux.conf" "${HOME}/.config/tmux/tmux.conf"' "$REPO/bootstrap.sh")" "bootstrap links tmux.conf into ~/.config/tmux"
+assert_eq "0" "$(grep -c '\.tmux\.conf' "$REPO/bootstrap.sh" "$T" | awk -F: '{s+=$2} END {print s}')" "nothing uses ~/.tmux.conf"
+assert_eq "0" "$(grep -c '\$DOTFILES' "$T")" "tmux.conf doesn't depend on \$DOTFILES"
+
+# Options as tmux itself reads them, on a private server
+if command -v tmux >/dev/null; then
+  S="dotfiles-test-$$"
+  tmux -L "$S" -f "$T" new-session -d -s t 2>/dev/null
+  opt() { tmux -L "$S" show-options -gv "$1" 2>/dev/null; }
+  assert_eq "on" "$(opt extended-keys)" "tmux passes modified keys through"
+  assert_eq "csi-u" "$(opt extended-keys-format)" "modified keys use CSI-u"
+  assert_eq "on" "$(opt focus-events)" "apps get focus events"
+  assert_eq "on" "$(tmux -L "$S" show-options -sv set-clipboard 2>/dev/null)" "copies reach the system clipboard"
+  assert_eq "on" "$(opt allow-passthrough)" "passthrough allowed"
+  assert_eq "50000" "$(opt history-limit)" "history keeps 50000 lines"
+  assert_eq "on" "$(opt detach-on-destroy)" "closing the last window detaches"
+  assert_eq "bottom" "$(opt status-position)" "status bar stays at the bottom"
+  assert_eq "1" "$(grep -cxF 'set -as terminal-features ",*:clipboard"' "$T")" "terminal clipboard (OSC 52) declared for every terminal"
+  assert_eq "1" "$(tmux -L "$S" show-options -sv terminal-features 2>/dev/null | grep -c 'xterm-kitty:extkeys')" "kitty extended keys declared"
+  for k in M-Enter M-S-Enter M-Escape; do
+    assert_eq "1" "$(tmux -L "$S" list-keys -T root "$k" 2>/dev/null | grep -c .)" "$k works without the prefix"
+  done
+  assert_eq "1" "$(tmux -L "$S" list-keys -T prefix r 2>/dev/null | grep -c '\.config/tmux/tmux\.conf')" "prefix r reloads ~/.config/tmux/tmux.conf"
+  tmux -L "$S" kill-server 2>/dev/null
+fi
+
 # --- leftovers from removed tools
 for gone in proxyon fbmovie karabinerLoad diff-so-fancy gpurge keychain-environment-variable; do
   assert_eq "0" "$(grep -rc "$gone" "$REPO/config/bash" | awk -F: '{s+=$2} END {print s}')" "no $gone"
