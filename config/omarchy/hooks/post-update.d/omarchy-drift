@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#
+# After `omarchy update`, say in one line whether Omarchy changed any config
+# this repo owns. Install with:
+#
+#   ln -s ~/dotfiles/config/omarchy/hooks/post-update.d/omarchy-drift ~/.config/omarchy/hooks/post-update.d/
+
+"$HOME/dotfiles/bin/omarchy-drift" --check

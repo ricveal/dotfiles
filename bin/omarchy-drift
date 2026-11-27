@@ -87,18 +87,19 @@ migration_files() {
 }
 
 # new_migrations — relevant migrations newer than the last review:
-# "<date>  <file>  |  <title>". Relevant: mentions .config/<watched tool>.
+# "<date>  <file>  |  <title>". Relevant: mentions .config/<watched tool>, also
+# written as ${XDG_CONFIG_HOME:-$HOME/.config}/<tool>.
 new_migrations() {
   local last tokens=() src target repo ts file title t
   last=$(last_migration)
   while IFS=$'\t' read -r src target repo; do
-    [[ $target == - ]] || tokens+=(".config/${target%%/*}")
+    [[ $target == - ]] || tokens+=("${target%%/*}")
   done < <(read_watch)
   ((${#tokens[@]})) || return 0
   while read -r ts file; do
     ((ts > last)) || continue
     for t in "${tokens[@]}"; do
-      if grep -qF -- "$t" "$file"; then
+      if grep -qF -e ".config/$t" -e ".config}/$t" -- "$file"; then
         title=$(grep -m1 '^echo ' "$file" | sed -E 's/^echo +//; s/^"(.*)"$/\1/')
         printf '%s  %s  |  %s\n' "$(date -d "@$ts" +%F)" "$(basename "$file")" "$title"
         break

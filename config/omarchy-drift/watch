@@ -1,0 +1,11 @@
+# Configs this repo owns that Omarchy also ships or migrates (see bin/omarchy-drift).
+# One tool per line; "-" means none.
+#
+# omarchy default                            ~/.config path   repo path
+/usr/share/omarchy/config/ghostty/config     ghostty/config   config/ghostty/config
+/usr/share/omarchy-nvim/config               nvim             config/nvim
+/usr/share/omarchy/config/tmux/tmux.conf     tmux/tmux.conf   config/tmux/tmux.conf
+/usr/share/omarchy/config/git/config         git/config       config/git/.gitconfig
+/usr/share/omarchy/config/opencode           opencode         config/opencode
+-                                            mise             config/mise/config.toml
+/usr/share/omarchy-zsh/shell                 -                config/bash

@@ -83,6 +83,9 @@ assert_eq "0" "$(echo "$out" | grep -c 'Tweak ghostty')" "reviewed migrations ar
 assert_eq "1" "$(echo "$out" | grep -c 'Tweak nvim')" "new migration after review is listed"
 assert_eq "0" "$(echo "$out" | grep -c '^Nothing new')" "a new migration alone is something new"
 
+setup; mig 1780000300 "Tweak nvim via XDG" 'd=${XDG_CONFIG_HOME:-$HOME/.config}/nvim'
+assert_eq "1" "$("$REPO/bin/omarchy-drift" 2>&1 | grep -c 'Tweak nvim via XDG')" "matches paths written with XDG_CONFIG_HOME"
+
 setup; "$REPO/bin/omarchy-drift" --reviewed >/dev/null 2>&1
 assert_eq "0" "$(cat "$(STATE_REPO)/last-migration" 2>/dev/null)" "no migrations keeps last-migration numeric"
 
@@ -107,6 +110,17 @@ assert_eq "0" "$(echo "$out" | grep -c '^== nvim')" "all skips tools missing fro
 
 "$REPO/bin/omarchy-drift" --bogus >/dev/null 2>&1; rc=$?
 assert_eq "2" "$rc" "unknown option exits 2"
+
+# --- the repo's watch list and hook
+WATCH_FILE="$REPO/config/omarchy-drift/watch"
+assert_ok "watch file exists" test -f "$WATCH_FILE"
+while read -r src target repo; do
+  [[ -z $src || $src == \#* ]] && continue
+  [[ $repo == - ]] || assert_ok "watched repo path exists: $repo" test -e "$REPO/$repo"
+done < "$WATCH_FILE" 2>/dev/null
+HOOK="$REPO/config/omarchy/hooks/post-update.d/omarchy-drift"
+assert_ok "hook is executable" test -x "$HOOK"
+assert_eq "1" "$(grep -c 'omarchy-drift" --check' "$HOOK" 2>/dev/null)" "hook runs the check"
 
 PATH=$ORIG_PATH
 finish
