@@ -92,12 +92,12 @@ for p in yq zsh-autosuggestions zsh-completions zsh-history-substring-search; do
   assert_eq "1" "$(grep -c "^pacman \"$p\"$" "$A")" "Archfile declares $p"
 done
 assert_eq "1" "$(grep -c '^aur "zsh-fast-syntax-highlighting"$' "$A")" "AUR entries are marked aur"
-assert_eq "0" "$(grep -cE '"(amd-ucode|alacritty|typora)"' "$A")" "machine-only and personal packages stay out"
+assert_eq "0" "$(grep -cE '"(amd-ucode|alacritty|typora|yubikey-manager|watchman)"' "$A")" "machine-only and personal packages stay out"
 
 for p in act asciinema aspell perl-image-exiftool go httpie tree audacity drawio-desktop handbrake wezterm sublime-text-4 google-chrome lmstudio ttf-fira-code ttf-jetbrains-mono ttf-hack-nerd ttf-nerd-fonts-symbols; do
   assert_eq "1" "$(grep -c "^pacman \"$p\"$" "$A")" "Archfile declares $p (Brewfile parity)"
 done
-for p in watchman datasette sqlite-utils balena-etcher; do
+for p in datasette sqlite-utils balena-etcher; do
   assert_eq "1" "$(grep -c "^aur \"$p\"$" "$A")" "Archfile declares AUR $p (Brewfile parity)"
 done
 PATH=$ORIG_PATH

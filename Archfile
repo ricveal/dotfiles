@@ -90,16 +90,12 @@ pacman "ttf-nerd-fonts-symbols"
 pacman "visual-studio-code-bin"
 # Free and open source cross-platform multimedia player and framework
 pacman "vlc"
-# Watches files and records, or triggers actions, when they change
-aur "watchman"
 # A GPU-accelerated cross-platform terminal emulator and multiplexer
 pacman "wezterm"
 # Command-line YAML, XML, TOML processor - jq wrapper for YAML/XML/TOML documents
 pacman "yq"
 # Command line tool for the YubiKey PIV application
 pacman "yubico-piv-tool"
-# Python library and command line tool for configuring a YubiKey
-pacman "yubikey-manager"
 # Fish-like autosuggestions for zsh
 pacman "zsh-autosuggestions"
 # Additional completion definitions for Zsh
