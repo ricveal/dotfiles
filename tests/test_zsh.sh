@@ -24,6 +24,7 @@ zi() {
 mk_home
 assert_eq "ok" "$(zi 'echo ok')" "zshrc starts without errors"
 assert_eq "$REPO" "$(zi 'echo $DOTFILES')" "DOTFILES points at the repo"
+assert_eq "$HOME/.config/eza" "$(zi 'echo $EZA_CONFIG_DIR')" "eza reads ~/.config/eza on every OS"
 assert_eq "1" "$(zi 'alias gs' | grep -c 'git status')" "shared aliases load"
 assert_eq "y" "$(zi 'typeset -f mg >/dev/null && echo y')" "shared functions load"
 [[ $OSTYPE == linux* ]] && assert_eq "1" "$(zi 'echo $LINUX_ZSH_LOADED')" "linux.zsh loads on Linux"

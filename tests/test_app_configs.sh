@@ -93,4 +93,17 @@ assert_eq "1" "$(grep -c "\"update.mode\": \"none\"" "$V")" "VS Code doesn't upd
 assert_eq "1" "$(grep -c "\"editor.fontFamily\": \"'Monaspace Neon'," "$V")" "VS Code uses Monaspace Neon first"
 assert_eq "1" "$(grep -c "\"terminal.external.linuxExec\": \"ghostty\"" "$V")" "VS Code opens ghostty on Linux"
 
+# btop, eza, lazygit, lazydocker, gh: owned by the repo, the same on every OS
+B="$REPO/config/btop/btop.conf"
+assert_eq "1" "$(grep -cx "color_theme = \"tokyo-night\"" "$B")" "btop uses its built-in TokyoNight"
+assert_eq "1" "$(grep -cx "save_config_on_exit = false" "$B")" "btop doesn't rewrite its config on exit"
+assert_ok "eza TokyoNight theme" grep -q "^filekinds:" "$REPO/config/eza/theme.yml"
+assert_eq "1" "$(grep -c "delta --dark --paging=never" "$REPO/config/lazygit/config.yml")" "lazygit shows diffs with delta"
+assert_ok "lazydocker config" test -f "$REPO/config/lazydocker/config.yml"
+assert_eq "co: pr checkout" "$(grep -o "co: pr checkout" "$REPO/config/gh/config.yml")" "gh config keeps the co alias"
+assert_eq "absent" "$([ -e "$REPO/config/gh/hosts.yml" ] && echo present || echo absent)" "gh hosts.yml (token) stays out"
+for p in btop/btop.conf eza lazygit/config.yml lazydocker/config.yml gh/config.yml; do
+  assert_eq "1" "$(grep -c "dotfiles/config/$p\"" "$REPO/bootstrap.sh")" "bootstrap links $p"
+done
+
 finish

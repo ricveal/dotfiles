@@ -89,6 +89,14 @@ ln -s "${HOME}/dotfiles/config/nvim" "${HOME}/.config/nvim"
 ln -s "${HOME}/dotfiles/config/aerospace" "${HOME}/.config/aerospace"
 ln -s "${HOME}/dotfiles/config/karabiner.edn" "${HOME}/.config/karabiner.edn"
 ln -s "${HOME}/dotfiles/config/ssh/config" "${HOME}/.ssh/config"
+mkdir -p "${HOME}/.config/btop" "${HOME}/.config/gh"
+ln -s "${HOME}/dotfiles/config/btop/btop.conf" "${HOME}/.config/btop/btop.conf"
+ln -s "${HOME}/dotfiles/config/eza" "${HOME}/.config/eza"
+ln -s "${HOME}/dotfiles/config/gh/config.yml" "${HOME}/.config/gh/config.yml"
+# lazygit and lazydocker read macOS's Application Support, not ~/.config
+mkdir -p "${HOME}/Library/Application Support/lazygit" "${HOME}/Library/Application Support/jesseduffield/lazydocker"
+ln -s "${HOME}/dotfiles/config/lazygit/config.yml" "${HOME}/Library/Application Support/lazygit/config.yml"
+ln -s "${HOME}/dotfiles/config/lazydocker/config.yml" "${HOME}/Library/Application Support/jesseduffield/lazydocker/config.yml"
 
 # Ghostty reads this macOS-only path after ~/.config/ghostty: settings that differ
 # on macOS (font-size counts 72 points per inch there, 96 on Linux)

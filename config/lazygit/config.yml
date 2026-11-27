@@ -1,0 +1,5 @@
+# lazygit config (defaults: lazygit --config)
+git:
+  # Diffs through delta, like git itself (its [delta] settings in .gitconfig apply)
+  diffRenderers:
+    - command: delta --dark --paging=never
