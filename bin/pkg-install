@@ -2,7 +2,8 @@
 #
 # Install the Arch packages declared in the Archfile and the layers'
 # (~/.config/archfiles/*.Archfile) that are missing: official ones with
-# `omarchy pkg add`, AUR ones with `omarchy pkg aur add`.
+# `omarchy pkg add`, AUR ones with `omarchy pkg aur add`. Also installs the
+# VS Code extensions the Brewfiles declare (the Mac's list, kept in one place).
 
 set -euo pipefail
 
@@ -30,8 +31,29 @@ done
 
 if (( ${#official[@]} == 0 && ${#aur[@]} == 0 )); then
   echo "Every declared package is installed."
+fi
+if (( ${#official[@]} )); then
+  omarchy pkg add "${official[@]}"
+fi
+if (( ${#aur[@]} )); then
+  omarchy pkg aur add "${aur[@]}"
+fi
+
+# VS Code extensions declared in the Brewfile and its layers
+BREWFILE="${DOTFILES:-${HOME}/dotfiles}/Brewfile"
+BREWFILES_EXTRA="${BREWFILES_DIR:-${HOME}/.config/brewfiles}"
+CODE="${VSCODE_BIN:-code}"
+declared=$( (cat "$BREWFILE" "$BREWFILES_EXTRA"/*.Brewfile 2>/dev/null || true) |
+  sed -nE 's/^vscode "([^"]+)".*/\1/p' | sort -fu)
+if [[ -z "$declared" ]] || ! command -v "$CODE" >/dev/null; then
   exit 0
 fi
-(( ${#official[@]} )) && omarchy pkg add "${official[@]}"
-(( ${#aur[@]} )) && omarchy pkg aur add "${aur[@]}"
+
+# Extension ids are case-insensitive: compare them lowercased
+have=$("$CODE" --list-extensions 2>/dev/null | tr '[:upper:]' '[:lower:]')
+while IFS= read -r ext; do
+  if ! grep -qxF "${ext,,}" <<< "$have"; then
+    "$CODE" --install-extension "$ext" || echo "pkg-install: could not install $ext" >&2
+  fi
+done <<< "$declared"
 exit 0

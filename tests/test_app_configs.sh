@@ -87,4 +87,10 @@ for f in input bindings looknfeel autostart; do
 done
 assert_eq "absent" "$([ -e "$REPO/config/hypr/monitors.lua" ] && echo present || echo absent)" "hypr/monitors.lua stays out of the repo"
 
+# vscode: shared by macOS and Linux
+V="$REPO/config/vscode/settings.json"
+assert_eq "1" "$(grep -c "\"update.mode\": \"none\"" "$V")" "VS Code doesn't update itself"
+assert_eq "1" "$(grep -c "\"editor.fontFamily\": \"'Monaspace Neon'," "$V")" "VS Code uses Monaspace Neon first"
+assert_eq "1" "$(grep -c "\"terminal.external.linuxExec\": \"ghostty\"" "$V")" "VS Code opens ghostty on Linux"
+
 finish

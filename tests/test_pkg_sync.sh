@@ -67,6 +67,18 @@ setup; printf 'pacman "mine"\n' > "$DOTFILES/Archfile"
 "$INST" >/dev/null 2>&1
 assert_eq "absent" "$([ -e "$HOME/omarchy.log" ] && echo present || echo absent)" "nothing missing, nothing installed"
 
+# VS Code extensions: the Brewfile's (and its layers'), the missing ones only
+setup; printf 'pacman "mine"\n' > "$DOTFILES/Archfile"
+printf 'brew "x"\nvscode "a.one"\nvscode "b.two"\n' > "$DOTFILES/Brewfile"
+mkdir -p "$HOME/brewfiles"; echo 'vscode "c.three"' > "$HOME/brewfiles/work.Brewfile"
+shim code 'case "$1" in --list-extensions) echo A.One ;; *) echo "code $*" >> "$HOME/code.log" ;; esac'
+BREWFILES_DIR="$HOME/brewfiles" "$INST" >/dev/null 2>&1; rc=$?
+assert_eq "0" "$rc" "pkg-install with extensions exits 0"
+assert_eq "code --install-extension b.two|code --install-extension c.three" "$(tr '\n' '|' < "$HOME/code.log" | sed 's/|$//')" "installs missing VS Code extensions, case-insensitively"
+setup; printf 'pacman "mine"\n' > "$DOTFILES/Archfile"; printf 'vscode "a.one"\n' > "$DOTFILES/Brewfile"
+VSCODE_BIN="$HOME/no-code" "$INST" >/dev/null 2>&1; rc=$?
+assert_eq "0" "$rc" "pkg-install without VS Code exits 0"
+
 # --- without pacman (macOS)
 mk_home
 assert_eq "0" "$(env -i HOME="$HOME" PATH=/nonexistent /bin/bash "$SYNC" >/dev/null 2>&1; echo $?)" "pkg-sync without pacman exits 0"

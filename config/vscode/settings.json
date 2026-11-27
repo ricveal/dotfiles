@@ -10,7 +10,7 @@
   "editor.cursorWidth": 5,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.detectIndentation": true,
-  "editor.fontFamily": "'Dank Mono', Fira Code, Menlo, Monaco, 'Courier New', monospace",
+  "editor.fontFamily": "'Monaspace Neon', 'Dank Mono', Fira Code, Menlo, Monaco, 'Courier New', monospace",
   "editor.fontLigatures": true,
   "editor.fontSize": 16,
   "editor.formatOnPaste": true,
@@ -95,6 +95,7 @@
   // 6. Terminal Settings
   // -------------------------------
   "terminal.external.osxExec": "ghostty",
+  "terminal.external.linuxExec": "ghostty",
   "terminal.integrated.scrollback": 10000,
 
   // -------------------------------
@@ -142,6 +143,7 @@
   "python.languageServer": "Pylance",
   "sonarlint.disableTelemetry": true,
   "telemetry.telemetryLevel": "off",
+  "update.mode": "none",
   "window.nativeTabs": true,
   "window.titleBarStyle": "custom",
   "workbench.editorAssociations": {
