@@ -42,8 +42,8 @@ alias ....='cd ../../..'
 
 # GENERAL
 alias c='opencode'
-# Claude Code without permission prompts (ix and icx run it)
-alias cx='printf "\033[2J\033[3J\033[H" && claude --permission-mode bypassPermissions'
+# Claude Code on a clear screen, with its own settings (ix and icx run it)
+alias cx='printf "\033[2J\033[3J\033[H" && claude'
 alias d='docker'
 alias t='tmux attach || tmux new -s Work'
 # tmux layouts with AI panes (tdl in functions)

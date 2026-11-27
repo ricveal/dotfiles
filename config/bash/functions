@@ -64,11 +64,18 @@ function qr { curl qrcode.show/$@; }
 n() { if [ "$#" -eq 0 ]; then command nvim . ; else command nvim "$@"; fi; }
 
 # Pick a file, newest first, with ff and copy it over scp: sff host:/tmp/
-# (sorted with ls -t: BSD find on macOS has no -printf)
 sff() {
   if [ $# -eq 0 ]; then echo "Usage: sff <destination> (e.g. sff host:/tmp/)"; return 1; fi
   local file
-  file=$(find . -type f -print0 | xargs -0 ls -t 2>/dev/null | ff) && [ -n "$file" ] && scp "$file" "$1"
+  if [ -n "${ZSH_VERSION:-}" ]; then
+    # Glob qualifiers: regular files, newest first, none if there are none
+    # (eval: bash can't parse them, even in a branch it never runs)
+    file=$(eval 'print -rl -- ./**/*(.Nom)' | ff)
+  else
+    # ls -t sorts; BSD find on macOS has no -printf. -r: no files, no ls
+    file=$(find . -type f -print0 | xargs -0 -r ls -t 2>/dev/null | ff)
+  fi
+  [ -n "$file" ] && scp "$file" "$1"
 }
 
 compress() { tar -czf "${1%/}.tar.gz" "${1%/}"; }
@@ -167,7 +174,7 @@ tdl() {
   tmux send-keys -t "$editor_pane" "$EDITOR ." C-m
 
   # Select the nvim pane for focus
-  tmux select-pane -t "$opencode_pane"
+  tmux select-pane -t "$editor_pane"
 }
 
 # Create a Tmux Dev Square layout with editor, diff watch, terminal, and opencode
@@ -236,6 +243,8 @@ tsl() {
   local cmd="$2"
   local current_dir="${PWD}"
   local -a panes
+  # The first pane by name: arrays start at 0 in bash and at 1 in zsh
+  local first_pane="$TMUX_PANE"
 
   tmux rename-window -t "$TMUX_PANE" "$(basename "$current_dir")"
 
@@ -246,14 +255,14 @@ tsl() {
     local split_target="${panes[-1]}"
     new_pane=$(tmux split-window -h -t "$split_target" -c "$current_dir" -P -F '#{pane_id}')
     panes+=("$new_pane")
-    tmux select-layout -t "${panes[0]}" tiled
+    tmux select-layout -t "$first_pane" tiled
   done
 
   for pane in "${panes[@]}"; do
     tmux send-keys -t "$pane" "$cmd" C-m
   done
 
-  tmux select-pane -t "${panes[0]}"
+  tmux select-pane -t "$first_pane"
 }
 
 if [[ "$OSTYPE" == "darwin"* ]]; then source $DOTFILES/config/bash/macos/functions; fi

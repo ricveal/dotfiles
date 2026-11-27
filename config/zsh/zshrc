@@ -37,6 +37,17 @@ setopt COMBINING_CHARS
 # --- Options
 setopt AUTO_CD                # a directory name alone enters it
 setopt CORRECT                # offer to fix mistyped commands
+# From omarchy-zsh:
+setopt EXTENDED_GLOB          # ^, ~ and # are glob operators (quote them: git show 'HEAD^')
+setopt INTERACTIVE_COMMENTS   # # comments on the command line
+setopt CHASE_LINKS            # cd into a symlinked folder lands in its target
+setopt NO_HASH_CMDS NO_HASH_DIRS  # look commands up each time (mise shims)
+unsetopt BEEP
+# Man pages coloured with bat
+if (( $+commands[bat] )); then
+  export MANROFFOPT="-c"
+  export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+fi
 
 # --- Plugins, from system packages (pacman on Arch, Homebrew on macOS)
 : ${ZSH_PLUGIN_PATH:=/usr/share/zsh/plugins:${HOMEBREW_PREFIX:-/opt/homebrew}/share}
@@ -61,8 +72,6 @@ unset _dir
 # --- Completion
 setopt COMPLETE_IN_WORD ALWAYS_TO_END AUTO_LIST LIST_AMBIGUOUS AUTO_MENU
 unsetopt MENU_COMPLETE BASH_AUTO_LIST
-autoload -Uz compinit
-compinit -i
 zmodload zsh/complist
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=* l:|=*'
 zstyle ':completion:*' menu select
@@ -102,12 +111,97 @@ source "$DOTFILES/config/bash/aliases"
 source "$DOTFILES/config/bash/layers.sh"
 source "$DOTFILES/config/bash/secrets.sh"
 
+# After the layers, so the fpath entries they add get completions too
+autoload -Uz compinit
+compinit -i
+
 # Tools, when installed
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 # fzf key bindings (Ctrl-R history, Ctrl-T files) and ** completion
 (( $+commands[fzf] )) && source <(fzf --zsh)
 (( $+commands[starship] )) && eval "$(starship init zsh)"
+
+# From omarchy-zsh: Ctrl+Alt+F files (fd), Ctrl+Alt+L git log, Ctrl+Alt+V variables
+if command -v fzf &>/dev/null; then
+  # fzf file/directory search widget (Ctrl+Alt+F)
+  fzf-file-widget() {
+    local fd_cmd=$(command -v fdfind || command -v fd || echo "fd")
+    local current_token="${LBUFFER##* }"
+    local expanded_token=""
+    if [[ -n "$current_token" ]]; then
+      expanded_token=$(eval echo "$current_token" 2>/dev/null || echo "$current_token")
+    fi
+
+    local selected
+    if [[ "$expanded_token" == */ ]] && [[ -d "$expanded_token" ]]; then
+      selected=$($fd_cmd --color=always --base-directory="$expanded_token" 2>/dev/null | \
+        fzf --multi --ansi --prompt="Directory $expanded_token> " \
+          --preview="[[ -d $expanded_token{} ]] && ls -lah $expanded_token{} || bat --color=always --style=numbers $expanded_token{} 2>/dev/null || cat $expanded_token{}")
+      [[ -n "$selected" ]] && selected="${expanded_token}${selected}"
+    else
+      selected=$($fd_cmd --color=always 2>/dev/null | \
+        fzf --multi --ansi --prompt="Directory> " --query="$expanded_token" \
+          --preview="[[ -d {} ]] && ls -lah {} || bat --color=always --style=numbers {} 2>/dev/null || cat {}")
+    fi
+
+    if [[ -n "$selected" ]]; then
+      selected=$(printf '%q' "$selected")
+      LBUFFER="${LBUFFER%$current_token}${selected} "
+    fi
+    zle reset-prompt
+  }
+  zle -N fzf-file-widget
+  bindkey '^[^F' fzf-file-widget  # Ctrl+Alt+F
+
+  # fzf git log search widget (Ctrl+Alt+L)
+  fzf-git-log-widget() {
+    if ! git rev-parse --git-dir >/dev/null 2>&1; then
+      echo "Not in a git repository." >&2
+      return 1
+    fi
+
+    local selected
+    selected=$(git log --no-show-signature --color=always \
+      --format='%C(bold blue)%h%C(reset) - %C(cyan)%ad%C(reset) %C(yellow)%d%C(reset) %C(normal)%s%C(reset)  %C(dim normal)[%an]%C(reset)' \
+      --date=short | \
+      fzf --ansi --multi --scheme=history --prompt="Git Log> " \
+        --preview='git show --color=always --stat --patch {1}' \
+        --preview-window=right:50%:wrap | \
+      awk '{print $1}' | \
+      xargs -I {} git rev-parse {} 2>/dev/null | \
+      tr '\n' ' ')
+
+    if [[ -n "$selected" ]]; then
+      LBUFFER="${LBUFFER}${selected}"
+    fi
+    zle reset-prompt
+  }
+  zle -N fzf-git-log-widget
+  bindkey '^[^L' fzf-git-log-widget  # Ctrl+Alt+L
+
+  # fzf variables search widget (Ctrl+Alt+V)
+  fzf-variables-widget() {
+    local current_token="${LBUFFER##* }"
+    local cleaned_token="${current_token#\$}"
+
+    local selected
+    selected=$(typeset -p | awk '{print $1, $2}' | sort -u | awk '{print $2}' | \
+      fzf --multi --prompt="Variables> " --preview-window=wrap \
+        --preview='echo {} && typeset -p {} 2>/dev/null || echo "No details available"' \
+        --query="$cleaned_token")
+
+    if [[ -n "$selected" ]]; then
+      if [[ "$current_token" == \$* ]]; then
+        selected="\$${selected}"
+      fi
+      LBUFFER="${LBUFFER%$current_token}${selected} "
+    fi
+    zle reset-prompt
+  }
+  zle -N fzf-variables-widget
+  bindkey '^[^V' fzf-variables-widget  # Ctrl+Alt+V
+fi
 
 # Syntax highlighting last, so it sees every widget defined above;
 # zsh-syntax-highlighting (which Omarchy ships) if fast-syntax-highlighting is missing

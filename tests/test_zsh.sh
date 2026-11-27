@@ -88,7 +88,7 @@ for SH in bash 'zsh -f'; do
   mk_home
   al() { sh_src "$SH" "alias $1" | sed -E "s/^(alias )?$1=//; s/^'(.*)'$/\\1/"; }
   assert_eq "opencode" "$(al c)" "c is opencode [$SH]"
-  assert_eq "1" "$(al cx | grep -c 'claude --permission-mode bypassPermissions')" "cx is claude without permission prompts [$SH]"
+  assert_eq "1" "$(al cx | grep -c '&& claude$')" "cx is claude with the user's settings [$SH]"
   assert_eq "tdl c|tdl cx|tdl c cx" "$(al ic)|$(al ix)|$(al icx)" "ic, ix and icx are tmux AI layouts [$SH]"
   assert_eq "docker|git|git commit -m|git commit -a -m|git commit -a --amend" "$(al d)|$(al g)|$(al gcm)|$(al gcam)|$(al gcad)" "d, g, gcm, gcam, gcad [$SH]"
   assert_eq "1" "$(al t | grep -c 'tmux attach || tmux new')" "t attaches to tmux or starts it [$SH]"
@@ -161,6 +161,51 @@ assert_eq "1:" "$rc:$(NPM_CONFIG_USERCONFIG=$HOME/.npmrc "$REPO/bin/npmrc-profil
 assert_eq "1" "$(env -u NPM_CONFIG_USERCONFIG "$REPO/bin/npmrc-profile" >/dev/null; echo $?)" "npmrc-profile is silent without a profile"
 assert_eq "1" "$(grep -c 'starship init zsh' "$Z/zshrc")" "zshrc starts starship"
 assert_eq "absent" "$([ -e "$REPO/spaceship" ] && echo present || echo absent)" "spaceship retired"
+
+# --- Review follow-ups
+# Fake tmux: logs its calls, and prints a new pane id when asked for one
+TMUX_SHIM='echo "tmux $*" >> "$HOME/tmux.log"; case "$*" in *"-P -F"*) n=$(($(cat "$HOME/n" 2>/dev/null || echo 0) + 1)); echo $n > "$HOME/n"; echo "%$n";; esac'
+for SH in bash 'zsh -f'; do
+  mk_home; shim tmux "$TMUX_SHIM"
+  sh_src "$SH" "TMUX=x TMUX_PANE=%0 EDITOR=nvim; tdl c" >/dev/null
+  assert_eq "tmux select-pane -t %0" "$(grep 'select-pane' "$HOME/tmux.log")" "tdl focuses the editor pane [$SH]"
+  mk_home; shim tmux "$TMUX_SHIM"
+  sh_src "$SH" "TMUX=x TMUX_PANE=%0; tsl 3 htop" >/dev/null
+  assert_eq "0" "$(grep -cE '(select-layout|select-pane) -t +(tiled)?$' "$HOME/tmux.log")" "tsl names its panes [$SH]"
+  assert_eq "1" "$(grep -c 'select-pane -t %0$' "$HOME/tmux.log")" "tsl focuses the first pane [$SH]"
+done
+for SH in bash 'zsh -f'; do
+  mk_home; mkdir -p "$HOME/d/sub" && cd "$HOME/d" || exit 1
+  shim ff 'head -1'; shim scp 'echo "scp $*" > "$HOME/scp.log"'
+  sh_src "$SH" "PATH=\$HOME/shims:\$PATH; unalias ff 2>/dev/null; cd $HOME/d; sff host:/tmp/" >/dev/null
+  assert_eq "absent" "$([ -e "$HOME/scp.log" ] && echo present || echo absent)" "sff with no files sends nothing [$SH]"
+done
+cd "$REPO" || exit 1
+assert_eq "1" "$(grep -c '^path=("$HOME/bin" $path)' "$Z/macos.zsh")" "~/bin goes first on macOS"
+assert_eq "1" "$(grep -c 'alias cx=.*claude$\|alias cx=.*claude'"'"'$' "$REPO/config/bash/aliases")" "cx starts claude with the user's settings"
+assert_eq "0" "$(grep -c 'bypassPermissions' "$REPO/config/bash/aliases")" "no alias skips permission prompts"
+if [[ -n $STARSHIP_BIN ]]; then
+  mk_home; mkdir -p "$HOME/js" "$HOME/bin2"; touch "$HOME/js/index.js"
+  printf '#!/bin/sh\necho perfil\n' > "$HOME/bin2/npmrc-profile"; chmod +x "$HOME/bin2/npmrc-profile"
+  assert_eq "(perfil)" "$(cd "$HOME/js" && PATH=$HOME/bin2:$PATH STARSHIP_CONFIG=$ST "$STARSHIP_BIN" module custom.npmrc 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g; s/ *$//')" "npmrc segment in a folder with only a .js file"
+  assert_eq "1" "$(STARSHIP_CONFIG=$ST "$STARSHIP_BIN" print-config git_branch.format 2>/dev/null | grep -v '^#' | grep -cF '\)')" "git branch closes its own bracket"
+fi
+# A layer's fpath entries get completions: compinit runs after the layers
+mk_home; mkdir -p "$HOME/.config/zsh/conf.d" "$HOME/lfp"; echo '#compdef layercmd' > "$HOME/lfp/_layercmd"
+echo 'fpath=("$HOME/lfp" $fpath)' > "$HOME/.config/zsh/conf.d/fp.zsh"
+assert_eq "1" "$(zi 'echo ${_comps[layercmd]}' | grep -c _layercmd)" "completions from a layer's fpath"
+# omarchy-zsh extras
+mk_home
+opts=$(zi 'setopt')
+for o in extendedglob interactivecomments chaselinks nohashcmds nohashdirs nobeep; do
+  assert_eq "1" "$(echo "$opts" | grep -cx "$o")" "option $o"
+done
+shim bat 'exit 0'
+assert_eq "-c|1" "$(zi 'echo $MANROFFOPT')|$(zi 'echo $MANPAGER' | grep -c 'bat -l man')" "man pages coloured with bat"
+shim fzf 'exit 0'
+for k in '^[^F' '^[^L' '^[^V'; do
+  assert_eq "1" "$(zi "bindkey '$k'" | grep -cE 'fzf-(file|git-log|variables)-widget')" "fzf widget on Ctrl+Alt+${k: -1}"
+done
 
 PATH=$ORIG_PATH
 finish

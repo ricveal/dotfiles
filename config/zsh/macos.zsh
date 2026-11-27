@@ -1,7 +1,7 @@
 # macOS-only zsh settings, sourced by config/zsh/zshrc.
 MACOS_ZSH_LOADED=1
 
-path+=("$HOME/bin")
+path=("$HOME/bin" $path)
 
 export GPG_TTY=$(tty)
 
