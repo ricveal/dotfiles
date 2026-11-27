@@ -67,7 +67,7 @@ assert_eq "0" "$(grep -ciE 'oh-my-zsh|ZSH_CUSTOM|spaceship|git-extra-commands' "
 assert_eq "1" "$(grep -v '^#' "$REPO/config/bash/macos/rc" | grep -c .)" "macOS rc is a single forwarding line"
 assert_eq "$REPO" "$(env -i HOME="$(mktemp -d)" PATH=/usr/bin:/bin zsh -f -i -c "source $REPO/config/bash/macos/rc 2>/dev/null; echo \$DOTFILES" 2>/dev/null | tail -1)" "the old macOS rc loads zshrc"
 assert_eq "0" "$(grep -c 'oh-my-zsh' "$REPO/CLAUDE.md")" "CLAUDE.md doesn't mention oh-my-zsh"
-assert_eq "1" "$(grep -cE '^/usr/share/omarchy-zsh/shell +- +config/zsh/zshrc$' "$REPO/config/omarchy-drift/watch")" "omarchy-drift compares omarchy-zsh with zshrc"
+assert_eq "0" "$(grep -c "omarchy-zsh" "$REPO/config/omarchy-drift/watch")" "omarchy-drift doesn't watch omarchy-zsh (uninstalled)"
 assert_eq "1" "$(grep -c '^brew "starship"' "$REPO/Brewfile")" "Brewfile installs starship"
 
 finish
