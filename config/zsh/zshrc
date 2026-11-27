@@ -1,0 +1,31 @@
+# zsh config for every machine, linked as ~/.zshrc (bootstrap.sh on macOS).
+# OS-specific parts: config/zsh/macos.zsh and config/zsh/linux.zsh.
+
+# The repo, found from this file's real path (~/.zshrc is a link to it)
+export DOTFILES=${${(%):-%x}:A:h:h:h}
+
+export LANG=es_ES.UTF-8
+export EDITOR="nvim"
+
+# Once each: the rc is sourced again by nested shells, tmux and `source ~/.zshrc`
+typeset -U path PATH
+path=("$DOTFILES/bin" "$HOME/.local/bin" $path)
+
+case $OSTYPE in
+  darwin*) source "$DOTFILES/config/zsh/macos.zsh" ;;
+  linux*) source "$DOTFILES/config/zsh/linux.zsh" ;;
+esac
+
+# Shared with bash
+source "$DOTFILES/config/bash/functions"
+source "$DOTFILES/config/bash/aliases"
+
+# Extra config layers
+source "$DOTFILES/config/bash/layers.sh"
+source "$DOTFILES/config/bash/secrets.sh"
+
+# Tools, when installed
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+# fzf key bindings (Ctrl-R history, Ctrl-T files) and ** completion
+(( $+commands[fzf] )) && source <(fzf --zsh)

@@ -29,7 +29,7 @@ mk_home; mkdir -p "$HOME/.config/zsh/conf.d"
 echo 'export LAYER_A=1' > "$HOME/.config/zsh/conf.d/a.sh"
 assert_eq "1:off" "$(bash -O failglob -c "source $REPO/config/bash/layers.sh 2>/dev/null; shopt -q nullglob && n=on || n=off; echo \${LAYER_A:-unset}:\$n")" "bash with failglob loads layers and restores nullglob"
 
-for rc_file in config/bash/macos/rc config/bash/rc; do
+for rc_file in config/zsh/zshrc config/bash/rc; do
   assert_eq "1" "$(grep -c 'config/bash/layers.sh' "$REPO/$rc_file")" "$rc_file loads layers"
   assert_eq "1" "$(grep -c 'config/bash/secrets.sh' "$REPO/$rc_file")" "$rc_file loads secrets"
   assert_eq "0" "$(grep -cE 'variables.zsh|layers.zsh|secrets.zsh|Private / secret' "$REPO/$rc_file")" "$rc_file has no stale lines"
@@ -54,7 +54,7 @@ for f in config/bash/functions config/bash/aliases config/bash/layers.sh config/
 done
 mk_home
 assert_eq "1" "$(env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c "source $REPO/config/bash/rc; source $REPO/config/bash/rc; echo \$PATH" 2>/dev/null | tr : '\n' | grep -c '/dotfiles/bin$')" "linux rc puts dotfiles/bin on PATH once"
-assert_eq "1" "$(grep -c '^typeset -U path PATH' "$REPO/config/bash/macos/rc")" "macos rc keeps PATH entries unique"
+assert_eq "1" "$(grep -c '^typeset -U path PATH' "$REPO/config/zsh/zshrc")" "zshrc keeps PATH entries unique"
 assert_ok "dns script syntax" bash -n "$REPO/scripts/cloudflare-update-dns.sh"
 # Layers run it directly (with-secrets <file> ~/dotfiles/scripts/…), not via bash
 assert_eq "100755" "$(git -C "$REPO" ls-files -s scripts/cloudflare-update-dns.sh | cut -d' ' -f1)" "dns script is executable in git"

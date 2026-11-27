@@ -3,7 +3,8 @@ source "$(dirname "$0")/lib.sh"
 ORIG_PATH=$PATH
 F="$REPO/config/bash/functions"
 A="$REPO/config/bash/aliases"
-MRC="$REPO/config/bash/macos/rc"
+ZRC="$REPO/config/zsh/zshrc"
+MZ="$REPO/config/zsh/macos.zsh"
 
 # --- shell helpers, in bash and zsh
 for SH in bash 'zsh -f'; do
@@ -26,12 +27,10 @@ assert_eq "0" "$(grep -cE '\$\{=|~/.zshrc|ls --tree' "$A")" "shared aliases have
 assert_eq "0" "$(grep -cE '^(plugins=|HIST_STAMPS)' "$REPO/config/bash/rc")" "linux rc has no oh-my-zsh settings"
 
 # --- macOS rc
-assert_eq "1" "$(grep -c '^export EDITOR="nvim"$' "$MRC")" "EDITOR is nvim"
-assert_eq "0" "$(grep -c 'compinit' "$MRC")" "compinit left to oh-my-zsh"
-assert_eq "0" "$(sed -n '/^plugins=(/,/)/p' "$MRC" | tr ' ' '\n' | grep -cxE 'git|poetry')" "no git or poetry oh-my-zsh plugin"
-assert_eq "1" "$(grep -c 'source <(fzf --zsh)' "$MRC")" "fzf key bindings loaded"
-assert_eq "0" "$(grep -cE 'JAVA_HOME|\.rd/bin|/usr/local/sbin|tools/bin|/tools$' "$MRC")" "no dead PATH or JAVA_HOME entries"
-assert_eq "1" "$(grep -c '^export FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT=true' "$MRC")" "telemetry opt-out exported"
+assert_eq "1" "$(grep -c '^export EDITOR="nvim"$' "$ZRC")" "EDITOR is nvim"
+assert_eq "1" "$(grep -c 'source <(fzf --zsh)' "$ZRC")" "fzf key bindings loaded"
+assert_eq "0" "$(cat "$ZRC" "$MZ" | grep -cE 'JAVA_HOME|\.rd/bin|/usr/local/sbin|tools/bin|/tools$')" "no dead PATH or JAVA_HOME entries"
+assert_eq "1" "$(grep -c '^export FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT=true' "$MZ")" "telemetry opt-out exported"
 
 # --- git branch aliases
 mk_home; cd "$HOME" || exit 1
