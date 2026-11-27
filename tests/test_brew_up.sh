@@ -33,5 +33,6 @@ assert_eq "0" "$rc" "exits zero when every step passes"
 assert_eq "1" "$(grep -c '^alias update=.brew-up.$' "$REPO/config/bash/macos/aliases")" "update alias calls brew-up"
 assert_eq "0" "$(grep -c 'buo/cask-upgrade' "$REPO/Brewfile")" "cask-upgrade tap dropped"
 
+assert_eq "1" "$(grep -c '^step skills .*skills-sync' "$REPO/bin/brew-up")" "brew-up updates the agent skills"
 PATH=$ORIG_PATH
 finish

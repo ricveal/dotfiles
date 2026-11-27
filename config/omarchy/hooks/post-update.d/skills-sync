@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#
+# After `omarchy update`, update the agent skills listed in the dotfiles
+# (bin/skills-sync). Install with:
+#
+#   ln -s ~/dotfiles/config/omarchy/hooks/post-update.d/skills-sync ~/.config/omarchy/hooks/post-update.d/
+
+"$HOME/dotfiles/bin/skills-sync"

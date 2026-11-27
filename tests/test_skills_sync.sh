@@ -96,4 +96,8 @@ assert_eq "0" "$("$SS" >/dev/null 2>&1; echo $?)" "missing list is fine"
 assert_eq "0" "$(grep -vE '^\s*(#|$)' "$REPO/config/skills/sources" 2>/dev/null | wc -l | tr -d ' ')" "the repo's list starts with no active source"
 assert_ok "the repo's list exists" test -f "$REPO/config/skills/sources"
 
+H="$REPO/config/omarchy/hooks/post-update.d/skills-sync"
+assert_ok "Omarchy post-update hook is executable" test -x "$H"
+assert_eq "1" "$(grep -cx '"$HOME/dotfiles/bin/skills-sync"' "$H" 2>/dev/null)" "the hook runs skills-sync"
+
 finish
