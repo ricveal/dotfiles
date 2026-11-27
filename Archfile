@@ -24,8 +24,6 @@ pacman "audacity"
 aur "balena-etcher"
 # A fully integrated 3D graphics creation suite
 pacman "blender"
-# An open source multi-tool for exploring and publishing data
-aur "datasette"
 # Official Electron build of draw.io
 pacman "drawio-desktop"
 # Fast, Private & Safe Web Browser
@@ -72,8 +70,6 @@ pacman "rust"
 pacman "sops"
 # A proprietary music streaming service
 pacman "spotify"
-# CLI tool and Python utility functions for manipulating SQLite databases
-aur "sqlite-utils"
 # Sophisticated text editor for code, html and prose - stable build
 pacman "sublime-text-4"
 # A directory listing program displaying a depth indented list of files
