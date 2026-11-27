@@ -11,6 +11,47 @@ export EDITOR="nvim"
 typeset -U path PATH
 path=("$DOTFILES/bin" "$HOME/.local/bin" $path)
 
+# --- History: one file per machine (~/.zsh_history is not in the repo)
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=32768
+SAVEHIST=32768
+setopt SHARE_HISTORY          # terminals of this machine see each other's commands
+setopt INC_APPEND_HISTORY     # saved as typed, not at exit
+setopt EXTENDED_HISTORY       # with a timestamp
+setopt HIST_IGNORE_DUPS HIST_IGNORE_ALL_DUPS  # no duplicates, older ones removed too
+setopt HIST_IGNORE_SPACE      # a leading space keeps a command out
+setopt HIST_REDUCE_BLANKS
+setopt HIST_VERIFY            # show !!-style expansions before running them
+HISTORY_IGNORE="(ls|pwd|cd)*"
+alias history='fc -l -t "%d/%m/%Y %H:%M" 1'
+
+# --- Keys: the usual Ctrl+A/E/R line editing (zsh would pick vi mode from EDITOR)
+bindkey -e
+setopt COMBINING_CHARS
+
+# --- Options
+setopt AUTO_CD                # a directory name alone enters it
+setopt CORRECT                # offer to fix mistyped commands
+
+# --- Completion
+setopt COMPLETE_IN_WORD ALWAYS_TO_END AUTO_LIST LIST_AMBIGUOUS AUTO_MENU
+unsetopt MENU_COMPLETE BASH_AUTO_LIST
+autoload -Uz compinit
+compinit -i
+zmodload zsh/complist
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=* l:|=*'
+zstyle ':completion:*' menu select
+if [[ -z $LS_COLORS ]] && (( $+commands[dircolors] )); then
+  eval "$(dircolors -b)"
+fi
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' list-prompt ''
+zstyle ':completion:*' select-prompt ''
+zstyle ':completion:*' match-hidden-files off
+# Shift+Tab: back through the menu
+bindkey '^[[Z' reverse-menu-complete
+bindkey -M menuselect '^[[Z' reverse-menu-complete
+
 case $OSTYPE in
   darwin*) source "$DOTFILES/config/zsh/macos.zsh" ;;
   linux*) source "$DOTFILES/config/zsh/linux.zsh" ;;

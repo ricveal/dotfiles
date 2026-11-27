@@ -31,5 +31,22 @@ mkdir -p "$HOME/.config/zsh/conf.d"; echo 'export LAYER_Z=1' > "$HOME/.config/zs
 assert_eq "1" "$(zi 'echo $LAYER_Z')" "zshrc loads layers"
 assert_eq "es_ES.UTF-8 nvim" "$(zi 'echo $LANG $EDITOR')" "language and editor"
 
+# --- Task 2: history, options, keys, completion
+mk_home
+opts=$(zi 'setopt')
+for o in sharehistory incappendhistory extendedhistory histignorealldups histignorespace \
+  histreduceblanks histverify autocd correct completeinword alwaystoend; do
+  assert_eq "1" "$(echo "$opts" | grep -cx "$o")" "option $o"
+done
+assert_eq "32768 32768" "$(zi 'echo $HISTSIZE $SAVEHIST')" "history keeps 32768 lines"
+assert_eq "$HOME/.zsh_history" "$(zi 'echo $HISTFILE')" "history file per machine, in HOME"
+assert_eq "(ls|pwd|cd)*" "$(zi 'echo $HISTORY_IGNORE')" "ls, pwd and cd not recorded"
+assert_eq "bindkey -A emacs main" "$(zi 'bindkey -lL main')" "usual Ctrl+A/E/R keys (emacs keymap)"
+assert_eq "1" "$(zi 'bindkey "^[[Z"' | grep -c reverse-menu-complete)" "Shift+Tab goes back in the menu"
+assert_eq "1" "$(zi 'zstyle -L ":completion:*" matcher-list' | grep -cF 'm:{a-zA-Z}={A-Za-z}')" "case-insensitive completion"
+assert_eq "1" "$(zi 'zstyle -L ":completion:*" menu' | grep -c select)" "completion menu selection"
+assert_eq "1" "$(zi 'alias history' | grep -c 'fc -l.*%d/%m/%Y')" "history shows dd/mm/yyyy dates"
+[[ $OSTYPE == linux* ]] && assert_eq "1" "$(zi 'zstyle -L ":completion:*:-command-:*" ignored-patterns' | grep -c 'omarchy-')" "omarchy-* commands hidden from completion on Linux"
+
 PATH=$ORIG_PATH
 finish
