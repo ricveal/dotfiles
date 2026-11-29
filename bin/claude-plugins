@@ -8,16 +8,35 @@
 
 DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 SETTINGS=$DOTFILES/config/claude/settings.json
+MARKETPLACE=claude-plugins-official
+
+# Omarchy's claude is a mise wrapper, missing from a minimal PATH
+PATH=$PATH:${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/command-wrappers/bin
 
 if ! command -v claude >/dev/null; then
   echo "claude-plugins: Claude Code is not installed: skipped" >&2
   exit 0
 fi
+if ! command -v jq >/dev/null; then
+  echo "claude-plugins: jq is not installed: can't read $SETTINGS" >&2
+  exit 1
+fi
 
-# Keep going after a failure: one bad plugin shouldn't block the rest
+# A new machine doesn't know the official marketplace yet. Adding it declares
+# it in some settings file: use a throwaway folder's, not the linked one
+known=$(claude plugin marketplace list --json </dev/null | jq -r '.[].name')
+if [[ $'\n'$known$'\n' != *$'\n'$MARKETPLACE$'\n'* ]]; then
+  tmp_dir=$(mktemp -d)
+  (cd "$tmp_dir" && claude plugin marketplace add --scope local "anthropics/$MARKETPLACE" </dev/null >/dev/null) ||
+    echo "claude-plugins: could not add the marketplace $MARKETPLACE" >&2
+  rm -rf "$tmp_dir"
+fi
+
+# Keep going after a failure: one bad plugin shouldn't block the rest.
+# </dev/null: claude must not read the list the loop is reading
 failed=0
 while IFS= read -r plugin; do
-  if ! claude plugin install "$plugin" >/dev/null; then
+  if ! claude plugin install "$plugin" </dev/null >/dev/null; then
     echo "claude-plugins: could not install $plugin" >&2
     failed=1
   fi

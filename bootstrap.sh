@@ -123,10 +123,10 @@ gh extension install kawarimidoll/gh-graph
 gh extension install vilmibm/gh-user-status
 
 step "Agent skills"
-"${DOTFILES}/bin/skills-sync"
+"${DOTFILES}/bin/skills-sync" || echo "Some skills failed: re-run skills-sync later."
 
 step "Claude Code plugins"
-"${DOTFILES}/bin/claude-plugins"
+"${DOTFILES}/bin/claude-plugins" || echo "Some plugins failed: re-run claude-plugins later."
 
 if [[ "$OS" != Darwin ]]; then
   # The linked configs were reviewed against today's Omarchy defaults

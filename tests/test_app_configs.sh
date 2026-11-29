@@ -95,4 +95,9 @@ assert_ok "lazydocker config" test -f "$REPO/config/lazydocker/config.yml"
 assert_eq "co: pr checkout" "$(grep -o "co: pr checkout" "$REPO/config/gh/config.yml")" "gh config keeps the co alias"
 assert_eq "absent" "$([ -e "$REPO/config/gh/hosts.yml" ] && echo present || echo absent)" "gh hosts.yml (token) stays out"
 
+# dotfiles-link links their configs on macOS
+for tool in btop lazygit lazydocker; do
+  assert_eq "1" "$(grep -c "^brew \"$tool\"" "$REPO/Brewfile")" "Brewfile installs $tool"
+done
+
 finish
