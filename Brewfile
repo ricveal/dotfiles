@@ -17,6 +17,8 @@ brew "aspell"
 brew "bash"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
+# Resource monitor. C++ version and continuation of bashtop and bpytop
+brew "btop"
 # Container runtimes on MacOS (and Linux) with minimal setup
 brew "colima"
 # Open source multi-tool for exploring and publishing data
@@ -43,6 +45,8 @@ brew "gh"
 brew "git"
 # Syntax-highlighting pager for git and diff output
 brew "git-delta"
+# Git extension for versioning large files
+brew "git-lfs"
 # Open source programming language to build simple/reliable/efficient software
 brew "go"
 # User-friendly cURL replacement (command-line HTTP client)
@@ -51,6 +55,8 @@ brew "httpie"
 brew "imagemagick"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
+# Lazier way to manage everything docker
+brew "lazydocker"
 # Mac App Store command-line interface
 brew "mas"
 # Polyglot runtime manager (asdf rust clone)
@@ -59,6 +65,8 @@ brew "mise"
 brew "neovim"
 # OpenBSD freely-licensed SSH connectivity tools
 brew "openssh"
+# Rsync for cloud storage
+brew "rclone"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Safe, concurrent, practical language
@@ -81,6 +89,8 @@ brew "uv"
 brew "watchman"
 # Internet file retriever
 brew "wget"
+# Process YAML, JSON, XML, CSV and properties documents from the CLI
+brew "yq"
 # Feature-rich command-line audio/video downloader
 brew "yt-dlp"
 # Command-line tool for the YubiKey PIV application
@@ -127,6 +137,8 @@ cask "blender"
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code"
+# Brings the power of Copilot coding agent directly to your terminal
+cask "copilot-cli"
 # Online diagram software
 cask "drawio"
 # Control your Elgato key lights
