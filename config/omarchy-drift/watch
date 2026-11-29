@@ -1,4 +1,4 @@
-# Configs this repo owns that Omarchy also ships or migrates (see bin/omarchy-drift).
+# Configs this repo owns that Omarchy also ships or migrates (see bin/linux/omarchy-drift).
 # One tool per line; "-" means none.
 #
 # omarchy default                            ~/.config path   repo path

@@ -11,7 +11,7 @@ setup() {
 }
 
 setup
-out=$("$REPO/bin/brew-up" 2>&1); rc=$?
+out=$("$REPO/bin/macos/brew-up" 2>&1); rc=$?
 assert_eq "1" "$rc" "exits non-zero when a step fails"
 assert_eq "1" "$(grep -c '^brew update$' "$HOME/calls.log")" "brew update runs once"
 assert_eq "0" "$(grep -c '^brew cu' "$HOME/calls.log")" "no brew cu"
@@ -22,17 +22,17 @@ assert_eq "1" "$(echo "$out" | grep -cE 'ok +upgrade$')" "summary reports passed
 
 setup
 shim mas "$LOG_SHIM"' ; exit 0'
-"$REPO/bin/brew-up" >/dev/null 2>&1
+"$REPO/bin/macos/brew-up" >/dev/null 2>&1
 assert_eq "0" "$(grep -c 'sudo' "$HOME/calls.log")" "no sudo when no App Store app is outdated"
 
 setup
 shim brew "$LOG_SHIM"' ; exit 0'
-"$REPO/bin/brew-up" >/dev/null 2>&1; rc=$?
+"$REPO/bin/macos/brew-up" >/dev/null 2>&1; rc=$?
 assert_eq "0" "$rc" "exits zero when every step passes"
 
 assert_eq "1" "$(grep -c '^alias update=.brew-up.$' "$REPO/config/bash/macos/aliases")" "update alias calls brew-up"
 assert_eq "0" "$(grep -c 'buo/cask-upgrade' "$REPO/Brewfile")" "cask-upgrade tap dropped"
 
-assert_eq "1" "$(grep -c '^step skills .*skills-sync' "$REPO/bin/brew-up")" "brew-up updates the agent skills"
+assert_eq "1" "$(grep -c '^step skills .*skills-sync' "$REPO/bin/macos/brew-up")" "brew-up updates the agent skills"
 PATH=$ORIG_PATH
 finish

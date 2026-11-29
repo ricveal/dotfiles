@@ -66,7 +66,7 @@ if [[ "$OS" == Darwin ]]; then
 else
   step "Installing Archfile packages"
   # Also the Brewfile's VS Code extensions. A failed AUR build must not stop the setup
-  "${DOTFILES}/bin/pkg-install" || echo "Some packages failed: re-run pkg-install later."
+  "${DOTFILES}/bin/linux/pkg-install" || echo "Some packages failed: re-run pkg-install later."
 fi
 
 ###############################################################################
@@ -131,7 +131,7 @@ step "Claude Code plugins"
 if [[ "$OS" != Darwin ]]; then
   # The linked configs were reviewed against today's Omarchy defaults
   step "Omarchy drift baseline"
-  "${DOTFILES}/bin/omarchy-drift" --reviewed
+  "${DOTFILES}/bin/linux/omarchy-drift" --reviewed
 fi
 
 ###############################################################################

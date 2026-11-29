@@ -33,7 +33,7 @@ fi
 step cleanup brew cleanup -s
 step doctor brew doctor
 step missing brew missing
-step skills "$(dirname "$0")/skills-sync"
+step skills "$(dirname "$0")/../skills-sync"
 
 printf '\n==> Summary\n'
 printf '  %s\n' "${results[@]}"

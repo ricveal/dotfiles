@@ -1,6 +1,9 @@
 # Linux-only zsh settings, sourced by config/zsh/zshrc.
 LINUX_ZSH_LOADED=1
 
+# Scripts for this OS only
+path=("$DOTFILES/bin/linux" $path)
+
 # Omarchy: its omarchy-* commands stay out of command completion, and Tab
 # completes `omarchy <group> <action>` routes (from omarchy-zsh's zoptions)
 zstyle ':completion:*:-command-:*' ignored-patterns 'omarchy-*'

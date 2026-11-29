@@ -54,6 +54,11 @@ for f in config/bash/functions config/bash/aliases config/bash/layers.sh config/
 done
 mk_home
 assert_eq "1" "$(env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c "source $REPO/config/bash/rc; source $REPO/config/bash/rc; echo \$PATH" 2>/dev/null | tr : '\n' | grep -c '/dotfiles/bin$')" "linux rc puts dotfiles/bin on PATH once"
+# Each OS adds its own scripts: bin/macos or bin/linux
+case $(uname) in Darwin) own=macos other=linux ;; *) own=linux other=macos ;; esac
+bpath=$(env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c "source $REPO/config/bash/rc; source $REPO/config/bash/rc; echo \$PATH" 2>/dev/null | tr : '\n')
+assert_eq "1" "$(grep -c "/dotfiles/bin/$own$" <<< "$bpath")" "bash rc puts bin/$own on PATH once"
+assert_eq "0" "$(grep -c "/dotfiles/bin/$other$" <<< "$bpath")" "bash rc leaves bin/$other off PATH"
 assert_eq "1" "$(grep -c '^typeset -U path PATH' "$REPO/config/zsh/zshrc")" "zshrc keeps PATH entries unique"
 assert_ok "dns script syntax" bash -n "$REPO/scripts/cloudflare-update-dns.sh"
 # Layers run it directly (with-secrets <file> ~/dotfiles/scripts/…), not via bash

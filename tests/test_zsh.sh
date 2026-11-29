@@ -30,6 +30,11 @@ assert_eq "y" "$(zi 'typeset -f mg >/dev/null && echo y')" "shared functions loa
 [[ $OSTYPE == linux* ]] && assert_eq "1" "$(zi 'echo $LINUX_ZSH_LOADED')" "linux.zsh loads on Linux"
 assert_eq "1" "$(env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -f -i -c "OSTYPE=darwin23; source $Z/zshrc 2>/dev/null; echo \$MACOS_ZSH_LOADED" 2>/dev/null | tail -1)" "macos.zsh loads on macOS"
 assert_eq "1" "$(zi 'source $ZDOTDIR/.zshrc; echo $PATH' | tail -1 | tr : '\n' | grep -cx "$REPO/bin")" "PATH entries stay unique"
+# Each OS adds its own scripts: bin/macos or bin/linux
+case $OSTYPE in darwin*) own=macos other=linux ;; *) own=linux other=macos ;; esac
+zpath=$(zi 'source $ZDOTDIR/.zshrc; echo $PATH' | tail -1 | tr : '\n')
+assert_eq "1" "$(grep -cx "$REPO/bin/$own" <<< "$zpath")" "zsh puts bin/$own on PATH once"
+assert_eq "0" "$(grep -cx "$REPO/bin/$other" <<< "$zpath")" "zsh leaves bin/$other off PATH"
 mkdir -p "$HOME/.config/zsh/conf.d"; echo 'export LAYER_Z=1' > "$HOME/.config/zsh/conf.d/z.sh"
 assert_eq "1" "$(zi 'echo $LAYER_Z')" "zshrc loads layers"
 shim locale 'echo C; echo es_ES.utf8'

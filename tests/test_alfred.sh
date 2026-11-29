@@ -25,32 +25,32 @@ setup() {
 
 # --- alfred-link
 setup
-assert_ok "links a layer into Alfred" "$REPO/bin/alfred-link" "$SRC" layer
+assert_ok "links a layer into Alfred" "$REPO/bin/macos/alfred-link" "$SRC" layer
 assert_eq "$SRC/preferences" "$(readlink "$ALFRED_PREFS/preferences")" "preferences linked"
 assert_eq "$SRC/snippets" "$(readlink "$ALFRED_PREFS/snippets")" "snippets linked"
 assert_eq "$SRC/workflows/blog" "$(readlink "$ALFRED_PREFS/workflows/layer.blog")" "workflow linked"
-assert_ok "second run is fine" "$REPO/bin/alfred-link" "$SRC" layer
+assert_ok "second run is fine" "$REPO/bin/macos/alfred-link" "$SRC" layer
 
 setup
 rm -r "$SRC/preferences" "$SRC/snippets"
-assert_ok "a layer with only workflows" "$REPO/bin/alfred-link" "$SRC" layer
+assert_ok "a layer with only workflows" "$REPO/bin/macos/alfred-link" "$SRC" layer
 assert_eq "absent" "$([ -e "$ALFRED_PREFS/preferences" ] && echo present || echo absent)" "nothing linked that the layer lacks"
 
 setup
 mkdir -p "$ALFRED_PREFS/snippets" && touch "$ALFRED_PREFS/snippets/mine"
-assert_fail "refuses to replace a real folder" "$REPO/bin/alfred-link" "$SRC" layer
+assert_fail "refuses to replace a real folder" "$REPO/bin/macos/alfred-link" "$SRC" layer
 assert_ok "real folder left intact" test -f "$ALFRED_PREFS/snippets/mine"
 
 setup
 rm -r "$ALFRED_PREFS"
-err=$("$REPO/bin/alfred-link" "$SRC" layer 2>&1); rc=$?
+err=$("$REPO/bin/macos/alfred-link" "$SRC" layer 2>&1); rc=$?
 assert_eq "1:1" "$rc:$(echo "$err" | grep -c 'Open Alfred once')" "no Alfred preferences yet: asks to open Alfred first"
 
 setup
 unset ALFRED_PREFS
 mkdir -p "$HOME/Library/Application Support/Alfred" "$HOME/sync/Alfred.alfredpreferences/workflows"
 printf '{"current": "%s"}' "$HOME/sync/Alfred.alfredpreferences" > "$HOME/Library/Application Support/Alfred/prefs.json"
-"$REPO/bin/alfred-link" "$SRC" layer >/dev/null 2>&1
+"$REPO/bin/macos/alfred-link" "$SRC" layer >/dev/null 2>&1
 assert_eq "$SRC/workflows/blog" "$(readlink "$HOME/sync/Alfred.alfredpreferences/workflows/layer.blog")" "finds Alfred's preferences folder from its prefs.json"
 
 # --- alfred-workflows: third-party only
@@ -60,7 +60,7 @@ fake_workflow "$ALFRED_PREFS/workflows/user.workflow.b" "Tostadora" "Ricardo Veg
 fake_workflow "$ALFRED_PREFS/workflows/user.workflow.c" "Clipboard Tools" "ricveal"
 fake_workflow "$ALFRED_PREFS/workflows/create-markdown-file" "Create markdown file" ""
 ln -s "$SRC/workflows/blog" "$ALFRED_PREFS/workflows/layer.blog"
-out=$("$REPO/bin/alfred-workflows")
+out=$("$REPO/bin/macos/alfred-workflows")
 assert_eq "1" "$(echo "$out" | grep -c '^- \[Hackerboard\](https://github.com/alfredapp/hackerboard-workflow/) — Vítor Galvão$')" "lists third-party workflows with their link"
 assert_eq "0" "$(echo "$out" | grep -cE 'Tostadora|Clipboard Tools|Blog|Create markdown')" "skips own, versioned and linked workflows"
 
@@ -70,9 +70,9 @@ fake_workflow "$ALFRED_PREFS/workflows/user.workflow.a" "Hackerboard" "Vítor Ga
 shim brew 'exit 0'; shim mas 'exit 0'
 export DOTFILES="$HOME/dot" BREWFILES_DIR="$HOME/brewfiles"
 mkdir -p "$DOTFILES/config/alfred" "$BREWFILES_DIR" && touch "$DOTFILES/Brewfile"
-"$REPO/bin/brew-sync" </dev/null >/dev/null 2>&1
+"$REPO/bin/macos/brew-sync" </dev/null >/dev/null 2>&1
 assert_eq "1" "$(grep -c Hackerboard "$DOTFILES/config/alfred/third-party-workflows.md" 2>/dev/null)" "brew-sync refreshes the third-party list"
-assert_eq "0" "$(grep -c alfred "$REPO/bin/brew-up")" "brew-up doesn't touch the repo"
+assert_eq "0" "$(grep -c alfred "$REPO/bin/macos/brew-up")" "brew-up doesn't touch the repo"
 unset DOTFILES BREWFILES_DIR
 PATH=$ORIG_PATH
 

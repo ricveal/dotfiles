@@ -1,8 +1,14 @@
-# bin/pkg-sync and bin/pkg-install: the Arch counterpart of the Brewfile.
+# bin/linux/pkg-sync and bin/linux/pkg-install: the Arch counterpart of the Brewfile.
 source "$(dirname "$0")/lib.sh"
 ORIG_PATH=$PATH
-SYNC="$REPO/bin/pkg-sync"
-INST="$REPO/bin/pkg-install"
+
+# pkg-sync and pkg-install run on Arch only, and use GNU paste
+if [[ $(uname) != Linux ]]; then
+  echo "SKIP test_pkg_sync.sh needs Linux"
+  exit 0
+fi
+SYNC="$REPO/bin/linux/pkg-sync"
+INST="$REPO/bin/linux/pkg-install"
 
 # A fake pacman: explicit leaves in $HOME/explicit, foreign (AUR) in
 # $HOME/foreign, everything installed in $HOME/installed

@@ -1,7 +1,7 @@
-# bin/brew-sync: declare new installs in the core or a layer Brewfile.
+# bin/macos/brew-sync: declare new installs in the core or a layer Brewfile.
 source "$(dirname "$0")/lib.sh"
 ORIG_PATH=$PATH
-SYNC="$REPO/bin/brew-sync"
+SYNC="$REPO/bin/macos/brew-sync"
 FIX="$REPO/tests/fixtures/installed.Brewfile"
 
 setup() {

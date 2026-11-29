@@ -9,7 +9,7 @@ assert_ok "vscode snippets versioned" test -s "$REPO/config/vscode/snippets/java
 
 assert_ok "bootstrap parses" bash -n "$B"
 # One bootstrap for both OSes: shared links, each OS its own installs
-for cmd in bin/dotfiles-link bin/pkg-install "chsh -s" "brew bundle"; do
+for cmd in bin/dotfiles-link bin/linux/pkg-install "chsh -s" "brew bundle"; do
   assert_eq "1" "$(grep -c -- "$cmd" "$B")" "bootstrap runs $cmd"
 done
 

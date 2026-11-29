@@ -5,4 +5,4 @@
 #
 #   ln -s ~/dotfiles/config/omarchy/hooks/post-update.d/omarchy-drift ~/.config/omarchy/hooks/post-update.d/
 
-"$HOME/dotfiles/bin/omarchy-drift" --check
+"$HOME/dotfiles/bin/linux/omarchy-drift" --check

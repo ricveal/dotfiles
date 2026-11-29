@@ -1,9 +1,17 @@
 export DOTFILES=$HOME/dotfiles
-# Once only: the rc is sourced again by nested shells and tmux
-case ":$PATH:" in
-  *":$DOTFILES/bin:"*) ;;
-  *) export PATH="$DOTFILES/bin:$PATH" ;;
+# Shared scripts and this OS's own (bin/macos or bin/linux). Once only: the
+# rc is sourced again by nested shells and tmux
+case $(uname) in
+  Darwin) os_bin=$DOTFILES/bin/macos ;;
+  *) os_bin=$DOTFILES/bin/linux ;;
 esac
+for bin_dir in "$os_bin" "$DOTFILES/bin"; do
+  case ":$PATH:" in
+    *":$bin_dir:"*) ;;
+    *) export PATH="$bin_dir:$PATH" ;;
+  esac
+done
+unset os_bin bin_dir
 
 # Custom functions
 source $DOTFILES/config/bash/functions

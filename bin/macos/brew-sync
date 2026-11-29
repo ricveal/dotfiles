@@ -106,7 +106,7 @@ fi
 
 # Third-party Alfred workflows aren't Homebrew packages: record them as a list
 alfred_list="${DOTFILES:-$HOME/dotfiles}/config/alfred/third-party-workflows.md"
-if [[ -d "$(dirname "$alfred_list")" ]] && alfred-workflows > "$alfred_list.tmp" 2>/dev/null; then
+if [[ -d "$(dirname "$alfred_list")" ]] && "$(dirname "$0")/alfred-workflows" > "$alfred_list.tmp" 2>/dev/null; then
   mv "$alfred_list.tmp" "$alfred_list"
   echo
   echo "Alfred third-party workflows listed in ${alfred_list/#$HOME/\~} (commit it if it changed)."

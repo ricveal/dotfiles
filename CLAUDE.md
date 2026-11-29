@@ -21,10 +21,10 @@ Extension points a layer can fill:
 | `~/.config/zsh/conf.d/*.sh` (any shell), `*.zsh` (zsh only) | `config/bash/layers.sh` |
 | `~/.gitconfig.local` | `[include]` in `config/git/.gitconfig` |
 | `~/.ssh/config.d/*` | `Include` in `config/ssh/config` |
-| `~/.config/brewfiles/*.Brewfile` | `bin/brew-sync` |
-| `~/.config/archfiles/*.Archfile` (and a local `ignore` list) | `bin/pkg-sync`, `bin/pkg-install` |
+| `~/.config/brewfiles/*.Brewfile` | `bin/macos/brew-sync` |
+| `~/.config/archfiles/*.Archfile` (and a local `ignore` list) | `bin/linux/pkg-sync`, `bin/linux/pkg-install` |
 | `~/.claude/rules/*.md`, `~/.claude/skills/*` | Claude Code |
-| Alfred workflows | `bin/alfred-link <dir> <prefix>` |
+| Alfred workflows | `bin/macos/alfred-link <dir> <prefix>` |
 | `config/nvim/lua/config/work.lua` (git-ignored) | `config/nvim/lua/config/lazy.lua` |
 
 ## Shell
@@ -33,7 +33,10 @@ Extension points a layer can fill:
 in `config/zsh/macos.zsh` and `config/zsh/linux.zsh`. Files in `config/bash/`
 (except `macos/`) are shared by zsh and by bash (`config/bash/rc`): keep them
 valid in both. macOS-only aliases and functions go in `config/bash/macos/`.
-Multi-step or failure-prone commands become scripts in `bin/`, not aliases.
+Multi-step or failure-prone commands become scripts in `bin/`, not aliases;
+scripts for one OS go in `bin/macos/` or `bin/linux/` (only that OS has them
+on PATH; tests that need its tools skip elsewhere). Scripts call siblings by
+path, not through PATH, so they also work from `bootstrap.sh`.
 
 ## Packages
 

@@ -1,6 +1,9 @@
 # macOS-only zsh settings, sourced by config/zsh/zshrc.
 MACOS_ZSH_LOADED=1
 
+# Scripts for this OS only
+path=("$DOTFILES/bin/macos" $path)
+
 path=("$HOME/bin" $path)
 
 export GPG_TTY=$(tty)

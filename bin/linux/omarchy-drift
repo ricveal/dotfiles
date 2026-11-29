@@ -13,7 +13,7 @@
 # ~/.local/state/omarchy-drift holding Omarchy's defaults as last reviewed.
 
 OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
-WATCH=${OMARCHY_DRIFT_WATCH:-$(dirname "$0")/../config/omarchy-drift/watch}
+WATCH=${OMARCHY_DRIFT_WATCH:-$(dirname "$0")/../../config/omarchy-drift/watch}
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-drift
 # Independent of the user's git config: commit signing, useConfigOnly, and ignore rules
 # (their excludesFile, or a .gitignore copied in with a default) that would hide changes
@@ -174,7 +174,7 @@ tool_of() {
 # show_all [tool] — each repo config (or only that tool's) against Omarchy's default, in full
 show_all() {
   local dotfiles src target repo name
-  dotfiles=${DOTFILES:-$(cd "$(dirname "$0")/.." && pwd)}
+  dotfiles=${DOTFILES:-$(cd "$(dirname "$0")/../.." && pwd)}
   while IFS=$'\t' read -r src target repo; do
     [[ $src == - || $repo == - || ! -e $src || ! -e $dotfiles/$repo ]] && continue
     name=$(store_name "$src" "$target" "$repo")
