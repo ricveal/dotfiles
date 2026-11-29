@@ -9,7 +9,8 @@ Other, private dotfiles repos extend this one on some machines. This repo knows
 nothing about them: it only offers generic extension points, and its files never
 name a layer, employer, client or their paths. `tests/test_public.sh` enforces
 this against `~/.config/dotfiles/public-denylist`, which lives outside the
-repo so the terms themselves stay private. Before committing content copied
+repo so the terms themselves stay private. Without that file the test passes
+unchecked: install it on every machine. Before committing content copied
 from a machine (app preferences, snippets, configs), check it for names,
 hostnames and secrets.
 
@@ -48,21 +49,40 @@ extensions (one list for both systems).
 
 ## App configs
 
+Own the config of every tool in use, even when it equals Omarchy's default.
+Leave out app-generated state, credentials (gh's `hosts.yml`) and per-machine
+files (`monitors.lua`). Before adding settings, list each one with its effect
+and OS, and wait for the user's decision on each.
+
 `bootstrap.sh` sets up a new Mac or Omarchy machine. Configs from `config/` are
 linked by `bin/dotfiles-link` (both OSes, re-runnable, backs up what's in the
-way): add every new link there, not by hand. Some apps replace a symlinked
+way): add every new link there, not by hand. Link whole files or folders, also on
+Omarchy, rather than including a fragment from Omarchy's file: its edits then
+show up as diffs to review. Settings for one OS go in their own file
+(`config/ghostty/mac`, `config/hypr`). Some apps replace a symlinked
 file or folder when they save: after linking a new one, make the app write a
 setting and check the link survived. Alfred breaks with
 links, so its preferences folder lives in `config/alfred` as Alfred's sync
 folder; own workflows are plain folders there, and their secrets are workflow
-user-configuration values (in the git-ignored `prefs.plist`). Claude Code writes
-through its linked `settings.json`.
+user-configuration values (in the git-ignored `prefs.plist`).
+
+## Omarchy updates
+
+Omarchy's updates and some migrations skip linked configs. `omarchy-drift`
+shows what they would have changed: adopt what is worth it on every machine,
+then run `omarchy-drift --reviewed`. Register each new config that Omarchy
+also ships in `config/omarchy-drift/watch`.
+
+## Agent skills
+
+Claude Code plugins go in `enabledPlugins` in `config/claude/settings.json`.
+Skill repos go in `config/skills/sources`; `skills-sync` links their skills
+into `~/.claude/skills`, which opencode reads too. Private skills go in a layer.
 
 ## Secrets
 
-Never in this repo. Machine secrets are sops/age files in a layer repo;
-`config/bash/secrets.sh` provides `with-secrets`, `age-open`, `age-to`, and
-`bin/age-keygen-hw` creates the hardware-bound key.
+Never in this repo. Machine secrets are sops/age files in a layer repo,
+handled with `config/bash/secrets.sh` and `bin/age-keygen-hw`.
 
 ## Tests
 
