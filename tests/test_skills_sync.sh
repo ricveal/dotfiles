@@ -59,13 +59,15 @@ skill_repo "$HOME/up/other/more" delta
 echo "$HOME/up/other/more" >> "$SKILLS_SYNC_SOURCES"
 ln -s /usr/share/somewhere "$(T)/omarchy"
 "$SS" >/dev/null 2>&1
-sed -i '/acme/d' "$SKILLS_SYNC_SOURCES"
+grep -v acme "$SKILLS_SYNC_SOURCES" > "$HOME/sources.new" && mv "$HOME/sources.new" "$SKILLS_SYNC_SOURCES"
 "$SS" >/dev/null 2>&1
 assert_eq "delta omarchy" "$(ls "$(T)" | tr '\n' ' ' | sed 's/ $//')" "unlisted source loses its links"
 
 # one failing source doesn't stop the rest
 setup
-sed -i "1a $HOME/up/nobody/missing" "$SKILLS_SYNC_SOURCES"
+# The broken source goes before the good one
+{ head -1 "$SKILLS_SYNC_SOURCES"; echo "$HOME/up/nobody/missing"; tail -n +2 "$SKILLS_SYNC_SOURCES"; } > "$HOME/sources.new"
+mv "$HOME/sources.new" "$SKILLS_SYNC_SOURCES"
 out=$("$SS" 2>&1); rc=$?
 assert_eq "1" "$rc" "exits 1 when a source fails"
 assert_eq "1" "$(echo "$out" | grep -c 'nobody/missing')" "names the failing source"
