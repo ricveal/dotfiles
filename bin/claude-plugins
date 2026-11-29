@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#
+# Install the Claude Code plugins enabled in config/claude/settings.json.
+# Enabling a plugin there doesn't download it, so a new machine (or one that
+# lost its plugin cache) lists plugins it never loads.
+#
+#   claude-plugins    install every enabled plugin (installed ones are a no-op)
+
+DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
+SETTINGS=$DOTFILES/config/claude/settings.json
+
+if ! command -v claude >/dev/null; then
+  echo "claude-plugins: Claude Code is not installed: skipped" >&2
+  exit 0
+fi
+
+# Keep going after a failure: one bad plugin shouldn't block the rest
+failed=0
+while IFS= read -r plugin; do
+  if ! claude plugin install "$plugin" >/dev/null; then
+    echo "claude-plugins: could not install $plugin" >&2
+    failed=1
+  fi
+done < <(jq -r '.enabledPlugins | to_entries[] | select(.value) | .key' "$SETTINGS")
+
+exit "$failed"

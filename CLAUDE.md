@@ -75,7 +75,8 @@ also ships in `config/omarchy-drift/watch`.
 
 ## Agent skills
 
-Claude Code plugins go in `enabledPlugins` in `config/claude/settings.json`.
+Claude Code plugins go in `enabledPlugins` in `config/claude/settings.json`;
+enabling one doesn't download it, `claude-plugins` does.
 Skill repos go in `config/skills/sources`; `skills-sync` links their skills
 into `~/.claude/skills`, which opencode reads too. Private skills go in a layer.
 

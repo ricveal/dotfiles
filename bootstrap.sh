@@ -125,6 +125,9 @@ gh extension install vilmibm/gh-user-status
 step "Agent skills"
 "${DOTFILES}/bin/skills-sync"
 
+step "Claude Code plugins"
+"${DOTFILES}/bin/claude-plugins"
+
 if [[ "$OS" != Darwin ]]; then
   # The linked configs were reviewed against today's Omarchy defaults
   step "Omarchy drift baseline"
