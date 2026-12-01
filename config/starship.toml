@@ -4,7 +4,7 @@
 # the active npmrc profile. User and host appear over SSH only, as before.
 
 add_newline = true
-command_timeout = 200
+command_timeout = 1000
 format = """
 $username$hostname$directory$git_branch$git_status\
 $package${custom.npmrc}$nodejs$bun$deno$ruby$python$golang$rust$java$lua$php\
