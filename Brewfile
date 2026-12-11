@@ -302,3 +302,5 @@ vscode "yzhang.markdown-all-in-one"
 npm "corepack"
 npm "neovim"
 npm "typescript"
+# Agent multiplexer that lives in your terminal
+brew "herdr"

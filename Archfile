@@ -48,10 +48,14 @@ pacman "go"
 pacman "google-chrome"
 # Multithreaded video transcoder
 pacman "handbrake"
+# Terminal workspace manager for AI coding agents (prebuilt binary)
+aur "herdr-bin"
 # human-friendly CLI HTTP client for the API era
 pacman "httpie"
 # Professional vector graphics editor
 pacman "inkscape"
+# Command-line JSON processor
+pacman "jq"
 # A simple terminal UI for docker and docker-compose, written in Go with the gocui library.
 pacman "lazydocker"
 # Discover, download, and run local LLMs
