@@ -22,15 +22,21 @@ if ! command -v jq >/dev/null; then
   exit 1
 fi
 
-# A new machine doesn't know the official marketplace yet. Adding it declares
-# it in some settings file: use a throwaway folder's, not the linked one
+# A new machine doesn't know the official marketplace, nor the third-party
+# ones in extraKnownMarketplaces. Adding one declares it in some settings
+# file: use a throwaway folder's, not the linked one
 known=$(claude plugin marketplace list --json </dev/null | jq -r '.[].name')
-if [[ $'\n'$known$'\n' != *$'\n'$MARKETPLACE$'\n'* ]]; then
+while IFS=$'\t' read -r name source; do
+  [[ $'\n'$known$'\n' == *$'\n'$name$'\n'* ]] && continue
   tmp_dir=$(mktemp -d)
-  (cd "$tmp_dir" && claude plugin marketplace add --scope local "anthropics/$MARKETPLACE" </dev/null >/dev/null) ||
-    echo "claude-plugins: could not add the marketplace $MARKETPLACE" >&2
+  (cd "$tmp_dir" && claude plugin marketplace add --scope local "$source" </dev/null >/dev/null) ||
+    echo "claude-plugins: could not add the marketplace $name" >&2
   rm -rf "$tmp_dir"
-fi
+done < <(
+  printf '%s\tanthropics/%s\n' "$MARKETPLACE" "$MARKETPLACE"
+  jq -r '.extraKnownMarketplaces // {} | to_entries[]
+    | "\(.key)\t\(.value.source.repo // .value.source.url // .value.source.path)"' "$SETTINGS"
+)
 
 # Keep going after a failure: one bad plugin shouldn't block the rest.
 # </dev/null: claude must not read the list the loop is reading

@@ -29,7 +29,7 @@ shim claude "$KNOWN; $LOG_SHIM"
 run >/dev/null; rc=$?
 assert_eq "0" "$rc" "exits 0 when every install works"
 assert_eq "$ENABLED" "$(installs)" "installs each enabled plugin"
-assert_eq "0" "$(grep -c 'marketplace add' "$HOME/calls.log")" "leaves a known marketplace alone"
+assert_eq "0" "$(grep -c 'marketplace add.*claude-plugins-official' "$HOME/calls.log")" "leaves a known marketplace alone"
 
 # A claude that reads stdin must not swallow the rest of the list
 setup "${TOOLS[@]}" jq
@@ -45,6 +45,18 @@ run >/dev/null
 assert_eq "claude plugin marketplace add --scope local anthropics/claude-plugins-official" "$(head -1 "$HOME/calls.log")" "adds the official marketplace first"
 assert_eq "$ENABLED" "$(installs)" "then installs the plugins"
 assert_eq "gone" "$([[ -s $HOME/add.pwd && ! -e $(cat "$HOME/add.pwd") ]] && echo gone)" "marketplace added from a throwaway folder"
+
+# Third-party marketplaces declared in extraKnownMarketplaces are added too,
+# before any install, unless already known
+EXTRA_ADDS=$(jq -r '.extraKnownMarketplaces // {} | to_entries[] | "claude plugin marketplace add --scope local \(.value.source.repo // .value.source.url // .value.source.path)"' "$REPO/config/claude/settings.json")
+assert_eq "1" "$([[ -n $EXTRA_ADDS ]] && echo 1)" "settings.json declares a third-party marketplace"
+assert_eq "$EXTRA_ADDS" "$(grep 'marketplace add' "$HOME/calls.log" | grep -v claude-plugins-official)" "adds each extra marketplace"
+assert_eq "1" "$(awk '/plugin install/ { print (add < NR) ? 1 : 0; exit } /marketplace add/ { add = NR }' "$HOME/calls.log")" "adds marketplaces before installing"
+setup "${TOOLS[@]}" jq
+KNOWN_ALL="[[ \"\$*\" == \"plugin marketplace list\"* ]] && { echo '$(jq -c '[{name: "claude-plugins-official"}] + [.extraKnownMarketplaces // {} | keys[] | {name: .}]' "$REPO/config/claude/settings.json")'; exit 0; }"
+shim claude "$KNOWN_ALL; $LOG_SHIM"
+run >/dev/null
+assert_eq "0" "$(grep -c 'marketplace add' "$HOME/calls.log")" "leaves known extra marketplaces alone"
 
 # A failed install doesn't stop the rest, and is reported
 setup "${TOOLS[@]}" jq
@@ -80,5 +92,13 @@ PATH=$ORIG_PATH
 for cmd in skills-sync claude-plugins; do
   assert_eq "1" "$(grep -c "bin/$cmd\" || echo" "$REPO/bootstrap.sh")" "bootstrap survives a $cmd failure"
 done
+
+# The plannotator plugin calls the plannotator CLI: bootstrap installs it
+# (official script, a failure doesn't stop it) before the plugins
+pn=$(grep -n 'plannotator.ai/install.sh | bash ||' "$REPO/bootstrap.sh" | cut -d: -f1)
+cp=$(grep -n 'bin/claude-plugins"' "$REPO/bootstrap.sh" | cut -d: -f1)
+assert_eq "1" "$([[ -n $pn ]] && echo 1)" "bootstrap installs the plannotator CLI and survives a failure"
+assert_eq "1" "$([[ -n $pn && $pn -lt $cp ]] && echo 1)" "plannotator CLI before the Claude Code plugins"
+assert_eq "2" "$(grep -c 'plannotator inbox --open' "$REPO/bootstrap.sh")" "bootstrap lists turning on the Inbox (macOS and Linux)"
 
 finish

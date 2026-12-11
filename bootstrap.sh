@@ -125,6 +125,11 @@ gh extension install vilmibm/gh-user-status
 step "Agent skills"
 "${DOTFILES}/bin/skills-sync" || echo "Some skills failed: re-run skills-sync later."
 
+# The plannotator plugin calls this CLI; the script also adds its skills
+# and opencode commands
+step "Plannotator CLI"
+curl -fsSL https://plannotator.ai/install.sh | bash || echo "Plannotator failed: re-run its install script later."
+
 step "Claude Code plugins"
 "${DOTFILES}/bin/claude-plugins" || echo "Some plugins failed: re-run claude-plugins later."
 
@@ -155,6 +160,7 @@ Done. Manual steps left:
   - Alfred → Settings → Advanced → Set preferences folder: ~/dotfiles/config/alfred
     (reinstall the workflows listed in its third-party-workflows.md)
   - Clone any extra dotfiles layers and run their install.sh
+  - Turn on the Plannotator Inbox: plannotator inbox --open
   - Log in to everything (1Password first)
 EOF
 else
@@ -165,6 +171,7 @@ Done. Manual steps left:
   - Clone any extra dotfiles layers and run their install.sh, then pkg-install
     for their packages
   - Set ~/.config/hypr/monitors.lua for this machine's displays
+  - Turn on the Plannotator Inbox: plannotator inbox --open
   - Log in to everything (1Password first)
 EOF
 fi

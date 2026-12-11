@@ -88,10 +88,12 @@ These guidelines are working if: fewer unnecessary diffs, fewer overcomplication
 
 ## Skill routing
 
-When superpowers and mattpocock-skills overlap, this routing wins over superpowers' defaults:
+When superpowers, mattpocock-skills and plannotator overlap, this routing wins over superpowers' defaults:
 
 - Bug, failure, or regression → `mattpocock-skills:diagnosing-bugs`, also where a superpowers skill says systematic-debugging.
 - Deciding what to test and at which seam → `mattpocock-skills:tdd`. Running the red-green cycle → `superpowers:test-driven-development`.
 - Something to build → `superpowers:brainstorming`. Stress-testing a plan, decision, or proposal → `mattpocock-skills:grilling`.
-- Review after each task of a superpowers plan → `superpowers:requesting-code-review`. Review of a branch, or before delivering → `mattpocock-skills:code-review`.
+- Review after each task of a superpowers plan → `superpowers:requesting-code-review`. Review of a branch, or before delivering → `mattpocock-skills:code-review`. Before delivering, once its findings are fixed, `plannotator review` for my own pass.
 - Writing or editing a skill, CLAUDE.md, or AGENT.md → `mattpocock-skills:writing-for-agents`.
+- A `.md` a skill asks me to review (spec, plan, proposal) → `plannotator annotate` it and apply my annotations, instead of asking for approval in chat.
+- A decision that can wait, a blocker only I can clear, or long work finished → Plannotator Inbox, and keep working on what doesn't depend on it. Inbox off → chat.
