@@ -132,7 +132,7 @@ cask "audacity"
 # Records audio from any application
 cask "audio-hijack"
 # Tool to flash OS images to SD cards & USB drives
-cask "balenaetcher"
+cask "etcher"
 # 3D creation suite
 cask "blender"
 # Anthropic's official Claude AI desktop app
