@@ -45,5 +45,6 @@
     }
   },
   "effortLevel": "medium",
-  "theme": "custom:tokyonight"
+  "theme": "custom:tokyonight",
+  "switchModelsOnFlag": false
 }
