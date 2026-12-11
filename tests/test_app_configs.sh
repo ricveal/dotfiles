@@ -81,9 +81,17 @@ assert_ok "herdr config is valid TOML" python3 -c 'import sys, tomllib; tomllib.
 herdr_key() { python3 -c 'import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))
 for k in sys.argv[2].split("."): c = c[k]
 print(c)' "$H" "$1" 2>/dev/null; }
-assert_eq "['prefix+v', 'prefix+period']" "$(herdr_key keys.split_vertical)" "herdr splits right with prefix+."
-assert_eq "prefix+ctrl+l" "$(herdr_key keys.next_tab)" "herdr next tab with prefix+ctrl+l"
+assert_eq "['prefix+v', 'prefix+period', 'alt+shift+enter']" "$(herdr_key keys.split_vertical)" "herdr splits right with prefix+."
+assert_eq "['prefix+ctrl+l', 'alt+right']" "$(herdr_key keys.next_tab)" "herdr next tab with prefix+ctrl+l"
 assert_eq "bottom" "$(herdr_key ui.tab_bar_position)" "herdr tabs at the bottom, like tmux's bar"
+# herdr: settings taken from Omarchy
+assert_eq "False" "$(herdr_key update.version_check)" "herdr leaves updates to the package manager"
+assert_eq "False|False" "$(herdr_key ui.pane_scrollbars)|$(herdr_key ui.confirm_close)" "herdr: no scrollbars, no close prompt"
+assert_eq "['prefix+1..9', 'alt+1..9']" "$(herdr_key keys.switch_tab)" "herdr switches tabs with alt+1..9"
+assert_eq "ctrl+alt+shift+left|alt+shift+right|alt+down" \
+  "$(herdr_key keys.resize_pane_left)|$(herdr_key keys.move_tab_next)|$(herdr_key keys.next_workspace)" "herdr direct keys from tmux"
+assert_eq "prefix+;" "$(herdr_key keys.last_pane)" "herdr last pane with prefix+;"
+assert_eq "zoom" "$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["ui"]["tab_bar_right"][0]["type"])' "$H")" "herdr shows the zoom flag first"
 # ghostty: settings taken from Omarchy
 for s in "window-padding-y = 14" "resize-overlay = never" "gtk-toolbar-style = flat" "cursor-style-blink = false"; do
   assert_eq "1" "$(grep -cxF "$s" "$REPO/config/ghostty/config")" "ghostty: $s"

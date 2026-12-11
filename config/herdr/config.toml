@@ -5,24 +5,55 @@ onboarding = false
 name = "tokyo-night"
 auto_switch = false
 
+[update]
+# pacman or brew installs herdr: its own check would suggest `herdr update`,
+# which can't replace the packaged binary
+version_check = false
+
 # Keys carried over from tmux: prefix+. splits right, prefix+ctrl+h/l switch tabs
 [keys]
-split_vertical = ["prefix+v", "prefix+period"]
-previous_tab = "prefix+ctrl+h"
-next_tab = "prefix+ctrl+l"
+split_vertical = ["prefix+v", "prefix+period", "alt+shift+enter"]
+previous_tab = ["prefix+ctrl+h", "alt+left"]
+next_tab = ["prefix+ctrl+l", "alt+right"]
+last_pane = "prefix+;"
+
+# Direct keys from tmux.conf, no prefix: alt+enter splits below,
+# alt+shift+enter right, alt+1..9 picks a tab
+split_horizontal = ["prefix+minus", "alt+enter"]
+switch_tab = ["prefix+1..9", "alt+1..9"]
+move_tab_previous = "alt+shift+left"
+move_tab_next = "alt+shift+right"
+previous_workspace = "alt+up"
+next_workspace = "alt+down"
+
+focus_pane_left = ["prefix+h", "ctrl+alt+left"]
+focus_pane_down = ["prefix+j", "ctrl+alt+down"]
+focus_pane_up = ["prefix+k", "ctrl+alt+up"]
+focus_pane_right = ["prefix+l", "ctrl+alt+right"]
+
+# Resize without entering resize mode
+resize_pane_left = "ctrl+alt+shift+left"
+resize_pane_down = "ctrl+alt+shift+down"
+resize_pane_up = "ctrl+alt+shift+up"
+resize_pane_right = "ctrl+alt+shift+right"
 
 [ui]
 # Like tmux: the pane's title, then the tab
 window_title = "{terminal_title} - {tab}"
 # Tab row at the bottom, as tmux's status bar was
 tab_bar_position = "bottom"
-# tmux-style splitters: no frame around the pane area, no gaps between panes
+# tmux-style splitters: no frame around the pane area, no gaps between panes,
+# no scrollbar column
 pane_outer_borders = false
 pane_gaps = false
+pane_scrollbars = false
 # New tabs open right away, as tmux windows did
 prompt_new_tab_name = false
-# What Apple Music or Spotify plays (macOS; empty elsewhere), then the clock
+# Closing a tab or workspace doesn't ask, as kill-window didn't
+confirm_close = false
+# Zoom flag, what Apple Music or Spotify plays (macOS; empty elsewhere), then the clock
 tab_bar_right = [
+  { type = "zoom" },
   { type = "command", command = "[ \"$(uname)\" = Darwin ] && osascript -l JavaScript ~/dotfiles/applescripts/tunes.js", interval_seconds = 5, timeout_seconds = 2 },
   { type = "datetime", format = "%a %d/%m %H:%M" },
 ]
