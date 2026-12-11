@@ -130,6 +130,15 @@ step "Agent skills"
 step "Plannotator CLI"
 curl -fsSL https://plannotator.ai/install.sh | bash || echo "Plannotator failed: re-run its install script later."
 
+if [[ "$OS" != Darwin ]]; then
+  # The Inbox in its own window. Its port changes, so the launcher reads it;
+  # the URL here only names the window class (the port is left out of it)
+  step "Plannotator Inbox launcher"
+  omarchy webapp install "Plannotator Inbox" http://localhost \
+    https://raw.githubusercontent.com/backnotprop/plannotator/main/packages/inbox/assets/tab-icon/face-256.png \
+    "${DOTFILES}/bin/linux/plannotator-inbox-app" || echo "Inbox launcher failed: re-run omarchy webapp install later."
+fi
+
 step "Claude Code plugins"
 "${DOTFILES}/bin/claude-plugins" || echo "Some plugins failed: re-run claude-plugins later."
 

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#
+# Open the Plannotator Inbox in its own window, as an Omarchy web app. The
+# address is read on every launch: the port can change when the Inbox
+# restarts. `--background` also starts a stopped Inbox.
+
+set -euo pipefail
+
+url=$(plannotator inbox --background)
+exec omarchy-launch-webapp "$url"
