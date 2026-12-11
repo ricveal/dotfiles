@@ -51,6 +51,7 @@ assert_eq "null" "$(jq -r .modelSettings "$CS")" "no per-model effort"
 assert_eq "user-invocable-only" "$(jq -r '.skillOverrides["superpowers:systematic-debugging"]' "$CS")" "systematic-debugging only on request"
 assert_eq "frontend-design mattpocock-skills plannotator plannotator-run superpowers" \
   "$(jq -r '.enabledPlugins | to_entries | map(select(.value)) | map(.key | sub("@.*"; "")) | sort | join(" ")' "$CS")" "claude plugins"
+assert_eq "0" "$(jq -r '[.hooks // {} | .. | .command? // empty | select(test("/(Users|home)/"))] | length' "$CS")" "claude hooks use no absolute home path"
 R=$REPO/config/claude/rules/general.md
 assert_eq "1" "$(grep -c 'Simple choice and clear direction' "$R")" "rules: decide simple calls"
 assert_eq "1" "$(grep -c 'plannotator annotate' "$R")" "rules: review docs in plannotator"
