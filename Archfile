@@ -48,8 +48,8 @@ pacman "go"
 pacman "google-chrome"
 # Multithreaded video transcoder
 pacman "handbrake"
-# Terminal workspace manager for AI coding agents (prebuilt binary)
-aur "herdr-bin"
+# Herdr terminal workspace manager for AI coding agents
+pacman "herdr"
 # human-friendly CLI HTTP client for the API era
 pacman "httpie"
 # Professional vector graphics editor
