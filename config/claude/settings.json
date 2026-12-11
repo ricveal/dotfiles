@@ -1,7 +1,4 @@
 {
-  "model": "opus",
-  "effortLevel": "medium",
-  "theme": "custom:tokyonight",
   "attribution": {
     "commit": "",
     "pr": ""
@@ -9,9 +6,28 @@
   "permissions": {
     "defaultMode": "auto"
   },
+  "model": "opus",
   "skillOverrides": {
     "superpowers:systematic-debugging": "user-invocable-only",
     "superpowers:writing-skills": "user-invocable-only"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/herdr-agent-state.sh\"; [ ! -f \"$f\" ] || bash \"$f\" session",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/dotfiles/config/claude/statusline.sh"
   },
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true,
@@ -28,18 +44,6 @@
       }
     }
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "^(startup|resume|clear|compact|fork)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "f=\"$HOME/.claude/hooks/herdr-agent-state.sh\"; [ ! -f \"$f\" ] || bash \"$f\" session",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  }
+  "effortLevel": "medium",
+  "theme": "custom:tokyonight"
 }
