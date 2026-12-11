@@ -51,6 +51,8 @@ assert_eq "null" "$(jq -r .modelSettings "$CS")" "no per-model effort"
 assert_eq "user-invocable-only" "$(jq -r '.skillOverrides["superpowers:systematic-debugging"]' "$CS")" "systematic-debugging only on request"
 assert_eq "frontend-design mattpocock-skills superpowers" \
   "$(jq -r '.enabledPlugins | to_entries | map(select(.value)) | map(.key | sub("@.*"; "")) | sort | join(" ")' "$CS")" "claude plugins"
+R=$REPO/config/claude/rules/general.md
+assert_eq "1" "$(grep -c 'Simple choice and clear direction' "$R")" "rules: decide simple calls"
 assert_eq "custom:tokyonight" "$(jq -r .theme "$CS")" "claude uses the TokyoNight theme"
 assert_eq "dark" "$(jq -r .base "$C/themes/tokyonight.json" 2>/dev/null)" "TokyoNight theme is versioned"
 
