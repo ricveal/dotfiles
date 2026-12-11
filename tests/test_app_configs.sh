@@ -68,6 +68,15 @@ assert_eq "true" "$(git config -f "$REPO/config/git/.gitconfig" rerere.autoupdat
 # tmux: the title string needs titles on
 assert_eq "1" "$(grep -c "^set-option -g set-titles on$" "$REPO/config/tmux/tmux.conf")" "tmux sets terminal titles"
 assert_eq "absent" "$([ -x "$REPO/config/tmux/tmux.conf" ] && echo present || echo absent)" "tmux.conf is not executable"
+# herdr: valid TOML with the keys ported from tmux
+H="$REPO/config/herdr/config.toml"
+assert_ok "herdr config is valid TOML" python3 -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$H"
+herdr_key() { python3 -c 'import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))
+for k in sys.argv[2].split("."): c = c[k]
+print(c)' "$H" "$1" 2>/dev/null; }
+assert_eq "['prefix+v', 'prefix+period']" "$(herdr_key keys.split_vertical)" "herdr splits right with prefix+."
+assert_eq "prefix+ctrl+l" "$(herdr_key keys.next_tab)" "herdr next tab with prefix+ctrl+l"
+assert_eq "bottom" "$(herdr_key ui.tab_bar_position)" "herdr tabs at the bottom, like tmux's bar"
 # ghostty: settings taken from Omarchy
 for s in "window-padding-y = 14" "resize-overlay = never" "gtk-toolbar-style = flat" "cursor-style-blink = false"; do
   assert_eq "1" "$(grep -cxF "$s" "$REPO/config/ghostty/config")" "ghostty: $s"

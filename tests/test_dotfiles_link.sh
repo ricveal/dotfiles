@@ -27,6 +27,7 @@ scripts scripts
 config/.curlrc .curlrc
 config/.ripgreprc .ripgreprc
 config/tmux/tmux.conf .config/tmux/tmux.conf
+config/herdr/config.toml .config/herdr/config.toml
 config/ghostty .config/ghostty
 config/wezterm .config/wezterm
 config/mise .config/mise
