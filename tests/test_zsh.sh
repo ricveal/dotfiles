@@ -95,7 +95,7 @@ for SH in bash 'zsh -f'; do
   al() { sh_src "$SH" "alias $1" | sed -E "s/^(alias )?$1=//; s/^'(.*)'$/\\1/"; }
   assert_eq "opencode" "$(al c)" "c is opencode [$SH]"
   assert_eq "1" "$(al cx | grep -c '&& claude$')" "cx is claude with the user's settings [$SH]"
-  assert_eq "tdl c|tdl cx|tdl c cx" "$(al ic)|$(al ix)|$(al icx)" "ic, ix and icx are tmux AI layouts [$SH]"
+  assert_eq "hdl|hdl c|hdl cx" "$(al ide)|$(al ic)|$(al ix)" "ide, ic and ix are herdr layouts [$SH]"
   assert_eq "docker|git|git commit -m|git commit -a -m|git commit -a --amend" "$(al d)|$(al g)|$(al gcm)|$(al gcam)|$(al gcad)" "d, g, gcm, gcam, gcad [$SH]"
   assert_eq "1" "$(al t | grep -c 'tmux attach || tmux new')" "t attaches to tmux or starts it [$SH]"
   assert_eq "cd ..|cd ../..|cd ../../.." "$(al ..)|$(al ...)|$(al ....)" ".., ... and .... [$SH]"

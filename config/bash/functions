@@ -265,4 +265,110 @@ tsl() {
   tmux select-pane -t "$first_pane"
 }
 
+# herdr counterparts of the tmux layouts above. Splits keep the focus in the
+# calling pane; --ratio is the share the split pane keeps (0.7 = 70%).
+
+# _hsplit <pane> <right|down> <ratio> — split a pane in $PWD, print the new pane's id
+_hsplit() {
+  herdr pane split "$1" --direction "$2" --ratio "$3" --cwd "$PWD" --no-focus |
+    jq -r .result.pane.pane_id
+}
+
+# _in_herdr <name> — fail with a message outside a herdr pane
+_in_herdr() {
+  [[ -n $HERDR_PANE_ID ]] && return 0
+  echo "You must start herdr to use $1."
+  return 1
+}
+
+# Herdr Dev Layout: nvim, an AI on the right (a shell if none) and a terminal below
+# Usage: hdl [<c|cx|codex|other_ai> [<second_ai>]]
+hdl() {
+  _in_herdr hdl || return 1
+
+  local ai="$1" ai2="$2"
+  local editor_pane="$HERDR_PANE_ID" ai_pane ai2_pane
+
+  # Terminal along the bottom (15%), then the AI column on the right (30%)
+  _hsplit "$editor_pane" down 0.85 >/dev/null
+  ai_pane=$(_hsplit "$editor_pane" right 0.7)
+  herdr tab rename "$HERDR_TAB_ID" "$(basename "$PWD")" >/dev/null
+
+  # A second AI shares the right column, under the first
+  if [[ -n $ai2 ]]; then
+    ai2_pane=$(_hsplit "$ai_pane" down 0.5)
+    herdr pane run "$ai2_pane" "$ai2" >/dev/null
+  fi
+
+  if [[ -n $ai ]]; then
+    herdr pane run "$ai_pane" "$ai" >/dev/null
+  fi
+
+  herdr pane run "$editor_pane" "$EDITOR ." >/dev/null
+}
+
+# Herdr Dev Square: nvim | diff watch over terminal | opencode
+# Usage: hds
+hds() {
+  [[ -n $1 ]] && { echo "Usage: hds"; return 1; }
+  _in_herdr hds || return 1
+
+  local editor_pane="$HERDR_PANE_ID" terminal_pane diff_pane opencode_pane
+
+  terminal_pane=$(_hsplit "$editor_pane" down 0.5)
+  diff_pane=$(_hsplit "$editor_pane" right 0.5)
+  opencode_pane=$(_hsplit "$terminal_pane" right 0.5)
+  herdr tab rename "$HERDR_TAB_ID" "$(basename "$PWD")" >/dev/null
+
+  herdr pane run "$editor_pane" "nvim ." >/dev/null
+  herdr pane run "$diff_pane" "hunk diff --watch" >/dev/null
+  herdr pane run "$opencode_pane" "opencode" >/dev/null
+}
+
+# One herdr workspace per subfolder of the current folder, each with hdl
+# Usage: hdlm <c|cx|codex|other_ai> [<second_ai>]
+hdlm() {
+  [[ -z $1 ]] && { echo "Usage: hdlm <c|cx|codex|other_ai> [<second_ai>]"; return 1; }
+  _in_herdr hdlm || return 1
+
+  local dir dirpath pane_id
+
+  for dir in "$PWD"/*/; do
+    [[ -d $dir ]] || continue
+    dirpath="${dir%/}"
+    pane_id=$(herdr workspace create --cwd "$dirpath" --label "$(basename "$dirpath")" --no-focus |
+      jq -r .result.root_pane.pane_id)
+    herdr pane run "$pane_id" "hdl $*" >/dev/null
+  done
+}
+
+# Swarm layout: n panes running the same command. herdr has no tiled layout,
+# so each round of splits halves every pane, alternating right and down:
+#   1 → 2 side by side → 4 as a 2x2 grid → 8...
+# Usage: hsl <pane_count> <command>
+hsl() {
+  [[ -z $1 || -z $2 ]] && { echo "Usage: hsl <pane_count> <command>"; return 1; }
+  _in_herdr hsl || return 1
+
+  local count="$1" cmd="$2" dir=down target new_pane pane
+  local -a panes
+  panes=("$HERDR_PANE_ID")
+
+  # Split the oldest pane first; a new round starts at each power of two
+  while (( ${#panes[@]} < count )); do
+    if (( (${#panes[@]} & (${#panes[@]} - 1)) == 0 )); then
+      [[ $dir == down ]] && dir=right || dir=down
+    fi
+    target="${panes[*]:0:1}"
+    panes=("${panes[@]:1}")
+    new_pane=$(_hsplit "$target" "$dir" 0.5)
+    panes+=("$target" "$new_pane")
+  done
+  herdr tab rename "$HERDR_TAB_ID" "$(basename "$PWD")" >/dev/null
+
+  for pane in "${panes[@]}"; do
+    herdr pane run "$pane" "$cmd" >/dev/null
+  done
+}
+
 if [[ "$OSTYPE" == "darwin"* ]]; then source $DOTFILES/config/bash/macos/functions; fi

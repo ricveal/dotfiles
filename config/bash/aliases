@@ -42,14 +42,14 @@ alias ....='cd ../../..'
 
 # GENERAL
 alias c='opencode'
-# Claude Code on a clear screen, with its own settings (ix and icx run it)
+# Claude Code on a clear screen, with its own settings (ix runs it)
 alias cx='printf "\033[2J\033[3J\033[H" && claude'
 alias d='docker'
 alias t='tmux attach || tmux new -s Work'
-# tmux layouts with AI panes (tdl in functions)
-alias ic='tdl c'
-alias ix='tdl cx'
-alias icx='tdl c cx'
+# herdr layouts with nvim, an AI (or a shell for ide) and a terminal (hdl in functions)
+alias ide='hdl'
+alias ic='hdl c'
+alias ix='hdl cx'
 alias decompress="tar -xzf"
 alias hosts='sudo nvim /etc/hosts'
 alias hs='history | grep'
@@ -58,17 +58,17 @@ alias speed='speedtest-cli --server 2406 --simple'
 alias ipe='curl ipinfo.io/ip'
 alias cpprogress='rsync -ah --progress '
 
-alias ide='tmux new-session -c "$PWD" \; \
-  split-window -h -p 30 \; \
-  split-window -v -p 50 \; \
-  select-pane -t 1 \; \
-  send-keys "nvim ." C-m'
-
 # tmux aliases
 alias ta='tmux attach'
 alias tls='tmux ls'
 alias tat='tmux attach -t'
 alias tns='tmux new-session -s'
+
+# herdr aliases
+alias h='herdr'
+alias hls='herdr session list'
+alias hat='herdr session attach'
+alias hns='herdr --session'
 
 # GIT
 alias g='git'
